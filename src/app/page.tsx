@@ -1,9 +1,9 @@
 import Link from "next/link";
 import Faq from "@/components/faq";
 import Icon from "@/components/icon";
-import Logo from "@/components/logo";
 import Reveal, { Motion } from "@/components/reveal";
 import RoleShowcase from "@/components/role-showcase";
+import SiteFooter from "@/components/site-footer";
 import SiteHeader from "@/components/site-header";
 import StatusBadge from "@/components/status-badge";
 import TryATime from "@/components/try-a-time";
@@ -375,47 +375,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-start md:justify-between">
-          <div>
-            <Logo />
-            <p className="mt-4 max-w-sm text-sm text-ink-soft">
-              Community amenity booking and schedule conflict detection for homeowners associations.
-            </p>
-          </div>
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap gap-x-7 gap-y-2 text-[0.9375rem] font-medium md:justify-end">
-              {sections.map((section) => (
-                <li key={section.href}>
-                  <a href={section.href} className="text-ink-soft transition-colors duration-150 hover:text-ink">
-                    {section.label}
-                  </a>
-                </li>
-              ))}
-              <li>
-                <Link href="/login" className="text-ink-soft transition-colors duration-150 hover:text-ink">
-                  Log in
-                </Link>
-              </li>
-              <li>
-                <Link href="/signup" className="text-ink-soft transition-colors duration-150 hover:text-ink">
-                  Sign up
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="text-ink-soft transition-colors duration-150 hover:text-ink">
-                  Privacy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="text-ink-soft transition-colors duration-150 hover:text-ink">
-                  Terms
-                </Link>
-              </li>
-            </ul>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter sections={sections} />
     </Motion>
   );
 }

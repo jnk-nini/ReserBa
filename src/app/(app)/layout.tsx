@@ -64,7 +64,6 @@ async function Frame({ children }: { children: React.ReactNode }) {
       roleName={roleNames[user.role]}
       items={[...menus[user.role].map((item) => (item.href === "/admin/requests" ? { ...item, badge: pending } : item)), { href: "/notifications", label: "Notifications", icon: "bell", group: user.role === "admin" ? "Records" : undefined, badge: unread }]}
       unread={unread}
-      userId={user.user_id}
       logOut={logOut}
     >
       {waiting && (

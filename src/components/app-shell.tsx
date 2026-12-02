@@ -19,7 +19,6 @@ type Props = {
   items: NavItem[];
   logOut: () => Promise<void>;
   unread: number;
-  userId: string;
   children: React.ReactNode;
 };
 
@@ -54,7 +53,7 @@ export function Avatar({
   );
 }
 
-export default function AppShell({ fullName, avatarColor, roleName, items, logOut, unread, userId, children }: Props) {
+export default function AppShell({ fullName, avatarColor, roleName, items, logOut, unread, children }: Props) {
   const letters = initials(fullName);
 
   return (
@@ -137,7 +136,7 @@ export default function AppShell({ fullName, avatarColor, roleName, items, logOu
       </main>
 
       <MobileTabs items={items} />
-      <NotificationToast userId={userId} />
+      <NotificationToast />
     </div>
   );
 }

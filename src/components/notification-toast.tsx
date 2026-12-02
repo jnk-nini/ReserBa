@@ -28,7 +28,7 @@ function chime(ctx: AudioContext) {
   });
 }
 
-export default function NotificationToast({ userId }: { userId: string }) {
+export default function NotificationToast() {
   const router = useRouter();
   const [toast, setToast] = useState<Toast | null>(null);
   const [leaving, setLeaving] = useState(false);
@@ -44,26 +44,38 @@ export default function NotificationToast({ userId }: { userId: string }) {
     window.addEventListener("pointerdown", unlock, { once: true });
 
     const supabase = getSupabase();
-    const channel = supabase
-      .channel(`notifications-${userId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        (payload) => {
-          const row = payload.new as { message: string; link: string | null };
-          setLeaving(false);
-          setToast({ message: row.message, link: row.link });
-          if (audio.current?.state === "running") chime(audio.current);
-          router.refresh();
-        },
-      )
-      .subscribe();
+    // The newest notification already seen. The first check only learns it,
+    // so old notifications do not pop up when a page opens.
+    let last: number | undefined;
+    async function check() {
+      if (document.hidden) return;
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("notification_id, message, link")
+        .gt("notification_id", last ?? 0)
+        .order("notification_id", { ascending: false })
+        .limit(1);
+      if (error) return;
+      const row = data[0];
+      const known = last !== undefined;
+      last = row?.notification_id ?? last ?? 0;
+      if (!row || !known) return;
+      setLeaving(false);
+      setToast({ message: row.message, link: row.link });
+      if (audio.current?.state === "running") chime(audio.current);
+      router.refresh();
+    }
+    void check();
+    // shortcut: a check every 5 seconds, so a pop-up can be up to 5 seconds
+    // late. Realtime is quicker but needs project settings that failed to
+    // deliver; upgrade to it when those are sorted out.
+    const timer = setInterval(check, 5000);
 
     return () => {
+      clearInterval(timer);
       window.removeEventListener("pointerdown", unlock);
-      void supabase.removeChannel(channel);
     };
-  }, [userId, router]);
+  }, [router]);
 
   useEffect(() => {
     if (!toast) return;
