@@ -12,6 +12,10 @@ import Spinner from "./spinner";
 // failed logins per address; from the server every person would arrive from
 // Vercel's one address and share a single limit, so a busy hour (the survey)
 // could lock everyone out.
+function waitMessage(seconds: number) {
+  return `Too many wrong passwords. Try again in ${Math.ceil(seconds / 60)} minute(s), or use "Forgot your password?".`;
+}
+
 export default function LoginForm() {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -48,9 +52,10 @@ export default function LoginForm() {
     }
     const { error: failure } = await supabase.auth.signInWithPassword({ email, password });
     if (failure) {
-      setSending(false);
       if (failure.message.toLowerCase().includes("banned")) {
-        setError("This account is locked. Please ask the HOA administrator.");
+        // A ban with time left is the wrong-password timeout; otherwise an administrator locked it.
+        const { data: wait } = await supabase.rpc("login_wait", { p_who: who });
+        setError(wait ? waitMessage(wait) : "This account is locked. Please ask the HOA administrator.");
       } else if (failure.message.toLowerCase().includes("not confirmed")) {
         setError("Please open the confirmation link we sent to your email first.");
       } else if (failure.status === 429) {
@@ -58,10 +63,14 @@ export default function LoginForm() {
       } else if (failure.status === undefined || failure.status === 0) {
         setError("Could not reach the server. Check your internet and try again.");
       } else {
-        setError("The username or password is not correct.");
+        // The database counts wrong passwords and starts the timeout on the 5th.
+        const { data: wait } = await supabase.rpc("login_failed", { p_who: who });
+        setError(wait ? waitMessage(wait) : "The username or password is not correct.");
       }
+      setSending(false);
       return;
     }
+    await supabase.rpc("login_ok");
     router.replace("/home");
     router.refresh();
   }

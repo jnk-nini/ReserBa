@@ -15,6 +15,8 @@ export type NavItem = {
   group?: string;
   tab?: boolean;
   short?: string;
+  // A count shown beside the label, such as unread notifications.
+  badge?: number;
 };
 
 // The longest matching link wins, so /admin/requests marks "Requests" and
@@ -59,6 +61,7 @@ export function SideLinks({ items }: { items: NavItem[] }) {
                   >
                     <Icon name={item.icon} className="size-[1.125rem]" />
                     {item.label}
+                    {!!item.badge && <span className="ml-auto rounded-full bg-brand px-2 text-xs font-semibold text-on-brand">{item.badge}</span>}
                   </Link>
                 </li>
               );

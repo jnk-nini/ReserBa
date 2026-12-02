@@ -17,6 +17,7 @@ type Props = {
   roleName: string;
   items: NavItem[];
   logOut: () => Promise<void>;
+  unread: number;
   children: React.ReactNode;
 };
 
@@ -51,7 +52,7 @@ export function Avatar({
   );
 }
 
-export default function AppShell({ fullName, avatarColor, roleName, items, logOut, children }: Props) {
+export default function AppShell({ fullName, avatarColor, roleName, items, logOut, unread, children }: Props) {
   const letters = initials(fullName);
 
   return (
@@ -68,13 +69,19 @@ export default function AppShell({ fullName, avatarColor, roleName, items, logOu
         <Link href="/home" className="rounded-lg" aria-label="ReserBa, home">
           <Logo />
         </Link>
-        <AccountMenu
-          fullName={fullName}
-          avatarColor={avatarColor}
-          roleName={roleName}
-          initials={letters}
-          logOut={logOut}
-        />
+        <div className="flex items-center gap-1">
+          <Link href="/notifications" aria-label={`Notifications, ${unread} unread`} className="relative flex size-10 items-center justify-center rounded-full text-ink-soft">
+            <Icon name="bell" />
+            {unread > 0 && <span className="absolute top-1 right-0.5 min-w-4 rounded-full bg-brand px-1 text-center text-[0.625rem] font-semibold text-on-brand">{unread}</span>}
+          </Link>
+          <AccountMenu
+            fullName={fullName}
+            avatarColor={avatarColor}
+            roleName={roleName}
+            initials={letters}
+            logOut={logOut}
+          />
+        </div>
       </header>
 
       {/* The side bar of a computer. */}

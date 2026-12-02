@@ -598,7 +598,7 @@ begin
 
   perform pg_temp.record('U05', 'Two people cannot share a username', 'rejected',
     pg_temp.attempt(i.admin, format('update public.users set username = ''ana'' where user_id = %L', i.ben)));
-  perform pg_temp.record('U06', 'A resident cannot change their own username', 'rejected: Only an administrator',
+  perform pg_temp.record('U06', 'A resident can change their own username', 'accepted',
     pg_temp.attempt(i.ana, format('update public.users set username = ''ana2'' where user_id = %L', i.ana)));
   perform pg_temp.record('U07', 'An administrator can change a username', 'accepted',
     pg_temp.attempt(i.admin, format('update public.users set username = ''ana.r'' where user_id = %L', i.ana)));
@@ -764,8 +764,33 @@ begin
     pg_temp.attempt(i.newbie, format('update public.users set username = ''ben'' where user_id = %L', i.newbie)));
   perform pg_temp.record('U13', 'A person with no username chooses one', 'accepted',
     pg_temp.attempt(i.newbie, format('update public.users set username = ''newbie.pat'' where user_id = %L', i.newbie), true));
-  perform pg_temp.record('U14', 'Once set, the person cannot change it again', 'rejected: Only an administrator can change a username',
+  perform pg_temp.record('U14', 'The person can change it again', 'accepted',
     pg_temp.attempt(i.newbie, format('update public.users set username = ''newbie.two'' where user_id = %L', i.newbie)));
+end;
+$$;
+
+------------------------------------------------------------------------
+-- Notifications (N01, N02) and the wrong-password timeout (W01, W02)
+------------------------------------------------------------------------
+do $$
+declare
+  i record;
+  v_wait integer;
+begin
+  select * into i from ids;
+  perform pg_temp.record('N01', 'A new request notifies an administrator', 'true',
+    exists (select 1 from public.notifications where user_id = i.admin and message like 'New request:%')::text);
+  perform pg_temp.record('N02', 'An approval notifies the resident', 'true',
+    exists (select 1 from public.notifications where message like 'Approved:%')::text);
+
+  for n in 1..4 loop
+    perform public.login_failed('ben');
+  end loop;
+  perform pg_temp.record('W01', 'Four wrong passwords do not start a timeout', 'true',
+    (not exists (select 1 from auth.users where id = i.ben and banned_until > now()))::text);
+  v_wait := public.login_failed('ben');
+  perform pg_temp.record('W02', 'The fifth wrong password bans the login for 5 minutes', '300,true',
+    v_wait || ',' || exists (select 1 from auth.users where id = i.ben and banned_until > now())::text);
 end;
 $$;
 

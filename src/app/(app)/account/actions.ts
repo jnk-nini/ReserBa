@@ -1,13 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { friendlyError } from "@/lib/errors";
 import { getServerSupabase } from "@/lib/supabase-server";
 import { avatarColors } from "@/lib/avatar";
 import type { FormState } from "@/lib/types";
-import { cleanUsername, usernamePattern } from "@/lib/username";
+import { cleanUsername, isPlaceholderEmail, usernamePattern } from "@/lib/username";
 
 // A person may correct their own name, contact number, and address. The
 // database refuses any attempt to change the role or residency status here.
@@ -25,9 +26,9 @@ export async function saveProfile(_state: FormState, formData: FormData): Promis
   }
 
   const supabase = await getServerSupabase();
-  // An older account has no username yet. It can be chosen once, here; after
-  // that only an administrator can change it.
-  const username = user.username ? "" : cleanUsername(String(formData.get("username") ?? ""));
+  // The username can be changed any time; an unchanged one is not checked again.
+  const typed = cleanUsername(String(formData.get("username") ?? ""));
+  const username = typed && typed !== user.username ? typed : "";
   if (username) {
     if (!usernamePattern.test(username)) {
       return { error: "The username needs 3 to 20 letters, numbers, dots, or underscores. No spaces." };
@@ -53,6 +54,28 @@ export async function saveProfile(_state: FormState, formData: FormData): Promis
   }
   revalidatePath("/", "layout");
   return { ok: "Saved." };
+}
+
+// Supabase mails a confirmation link; the email changes only after it is
+// opened, and the database then copies it into the users table.
+export async function changeEmail(_state: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || isPlaceholderEmail(email)) {
+    return { error: "Type a real email address." };
+  }
+  if (email === user.email) {
+    return { error: "That is already your email." };
+  }
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const origin = requestHeaders.get("origin") ?? (host ? `https://${host}` : "");
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: `${origin}/auth/callback?next=/account` });
+  if (error) {
+    return { error: error.status === 429 ? "Too many attempts. Please wait a few minutes." : "We could not change the email. It may already be in use." };
+  }
+  return { ok: "We sent a confirmation link. Open it (on the new address too, if you are asked) and the email changes." };
 }
 
 const proofBuckets = ["residency-proofs", "payment-proofs"];

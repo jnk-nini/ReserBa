@@ -67,7 +67,7 @@ Three amenities (Clubhouse, Basketball Court, Swimming Pool), three equipment it
 
 - Settings has "Delete my account" for residents and guards (type DELETE). See `docs/security-checklist.md`.
 - The Settings and reset-password forms say "Confirm password".
-- **Older accounts have no username.** They keep logging in with their email. Settings shows a "Username" box for them, and a banner reminds them. A person can choose a username once (migration 19); after that only an administrator can change it. Reserved names and names already taken are refused.
+- **Older accounts have no username.** They keep logging in with their email. Settings shows a "Username" box for them, and a banner reminds them. A person can change their username any time (migration 20; before that it was once). Reserved names and names already taken are refused.
 - **Password reset by email needs two Supabase settings** (Authentication, URL Configuration): Site URL `https://reserba-booking.vercel.app`, and Redirect URLs containing `https://reserba-booking.vercel.app/**`. If they are not set, the email link goes to `localhost:3000` and fails. Request a new email after changing them; open the link in the same browser.
 
 ## Known gaps and decisions still open

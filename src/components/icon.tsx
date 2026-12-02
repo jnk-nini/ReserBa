@@ -148,6 +148,12 @@ const paths = {
       <path d="M7 14h10v6H7z" />
     </>
   ),
+  bell: (
+    <>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" />
+      <path d="M10 20.5a2 2 0 0 0 4 0" />
+    </>
+  ),
   alert: (
     <>
       <path d="M12 4 3 19.5h18z" />

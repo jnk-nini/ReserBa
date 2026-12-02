@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import AppShell, { ShellLoading } from "@/components/app-shell";
 import type { NavItem } from "@/components/nav-links";
 import { requireUser } from "@/lib/auth";
+import { getServerSupabase } from "@/lib/supabase-server";
 import type { Role } from "@/lib/types";
 import { logOut } from "../auth-actions";
 
@@ -44,6 +45,9 @@ const roleNames: Record<Role, string> = {
 
 async function Frame({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const supabase = await getServerSupabase();
+  const { count } = await supabase.from("notifications").select("notification_id", { count: "exact", head: true }).is("read_at", null);
+  const unread = count ?? 0;
   const waiting = user.role === "resident" && user.residency_status !== "verified";
 
   return (
@@ -51,7 +55,8 @@ async function Frame({ children }: { children: React.ReactNode }) {
       fullName={user.full_name}
       avatarColor={user.avatar_color}
       roleName={roleNames[user.role]}
-      items={menus[user.role]}
+      items={[...menus[user.role], { href: "/notifications", label: "Notifications", icon: "bell", group: user.role === "admin" ? "Records" : undefined, badge: unread }]}
+      unread={unread}
       logOut={logOut}
     >
       {waiting && (

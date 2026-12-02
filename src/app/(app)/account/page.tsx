@@ -10,7 +10,7 @@ import { requireUser } from "@/lib/auth";
 import { isPlaceholderEmail } from "@/lib/username";
 import { proofLink } from "@/lib/links";
 import { setNewPassword } from "@/app/auth-actions";
-import { deleteMyAccount, saveProfile } from "./actions";
+import { changeEmail, deleteMyAccount, saveProfile } from "./actions";
 
 export const metadata: Metadata = {
   title: "Settings | ReserBa",
@@ -85,24 +85,23 @@ export default async function AccountPage() {
                 className="input"
               />
             </label>
-            {!user.username && (
-              <label className="label">
-                Username
-                <input
-                  name="username"
-                  minLength={3}
-                  maxLength={20}
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  className="input"
-                />
-                <span className="hint">
-                  To log in with instead of your email. 3 to 20 letters, numbers, dots, or underscores. You can
-                  choose it once; after that only an administrator can change it. Your email still works.
-                </span>
-              </label>
-            )}
+            <label className="label">
+              Username
+              <input
+                name="username"
+                defaultValue={user.username ?? ""}
+                minLength={3}
+                maxLength={20}
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                className="input"
+              />
+              <span className="hint">
+                To log in with instead of your email. 3 to 20 letters, numbers, dots, or underscores. You can
+                change it any time.
+              </span>
+            </label>
             {isResident && (
               <label className="label">
                 Home address in the subdivision
@@ -129,6 +128,20 @@ export default async function AccountPage() {
             <label className="label">
               Confirm password
               <PasswordInput name="confirm_password" required minLength={8} autoComplete="new-password" />
+            </label>
+          </ActionForm>
+        </section>
+
+        <section className="panel">
+          <h2 className="mb-4 text-base font-semibold">Change your email</h2>
+          <ActionForm action={changeEmail} submitLabel="Send confirmation link" pendingLabel="Sending...">
+            <label className="label">
+              New email
+              <input name="email" type="email" required autoComplete="email" className="input" />
+              <span className="hint">
+                {isPlaceholderEmail(user.email) ? "You have no email yet." : `Now: ${user.email}.`} The change
+                happens after you open the link we send.
+              </span>
             </label>
           </ActionForm>
         </section>
