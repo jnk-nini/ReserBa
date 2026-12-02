@@ -29,6 +29,7 @@ export type Amenity = {
   rate_resident: number;
   rate_nonresident: number;
   deposit: number;
+  downpayment_percent: number;
   is_active: boolean;
 };
 

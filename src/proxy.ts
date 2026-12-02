@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { sessionCookieOptions } from "@/lib/cookie-options";
 
 // Runs before every page. It does two jobs:
 // 1. keeps the login cookie fresh, so people are not signed out mid-visit;
@@ -7,10 +8,14 @@ import { NextResponse, type NextRequest } from "next/server";
 // The real protection is still Row Level Security in the database. This file
 // only saves people from landing on a page that would show them nothing.
 
-const publicPaths = ["/", "/login", "/signup", "/forgot-password", "/check"];
+// Pages that need a login. Anything else (the first page, login, privacy, or a
+// mistyped address) is open, so a wrong address shows the 404 page and not the
+// login page. Every one of these pages also checks the login by itself, and the
+// database decides what data a person gets.
+const protectedPrefixes = ["/home", "/calendar", "/book", "/reservations", "/fund", "/account", "/admin", "/guard", "/files"];
 
 function isPublic(pathname: string) {
-  return publicPaths.includes(pathname) || pathname.startsWith("/auth/");
+  return !protectedPrefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 
 export async function proxy(request: NextRequest) {
@@ -22,6 +27,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const supabase = createServerClient(url, key, {
+    cookieOptions: sessionCookieOptions,
     cookies: {
       getAll() {
         return request.cookies.getAll();

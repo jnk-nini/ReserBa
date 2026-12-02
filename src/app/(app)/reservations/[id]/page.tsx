@@ -10,7 +10,8 @@ import ReservationSummary from "@/components/reservation-summary";
 import { requireRole } from "@/lib/auth";
 import { displayNumber, paidSoFar, reservationDetailColumns, type ReservationDetail } from "@/lib/reservations";
 import { getServerSupabase } from "@/lib/supabase-server";
-import { formatDate } from "@/lib/time";
+import { formatMoney } from "@/lib/money";
+import { formatDate, formatDateTime } from "@/lib/time";
 import { cancelReservation } from "../actions";
 
 export const metadata: Metadata = {
@@ -69,6 +70,15 @@ export default async function ReservationPage({ params }: PageProps<"/reservatio
           </Link>
         )}
       </PageHeader>
+
+      {reservation.status === "pending" && !proofSent && reservation.created_by === reservation.user_id && (
+        <p className="notice notice-info mb-6">
+          Send a proof of your down payment of{" "}
+          {formatMoney(Math.round(Number(reservation.total_fee) * Number(reservation.amenities?.downpayment_percent ?? 0)) / 100)}{" "}
+          before {formatDateTime(new Date(new Date(reservation.created_at).getTime() + 48 * 3600_000))}. After that the request
+          is cancelled and the time becomes free.
+        </p>
+      )}
 
       {open && (
         <ol className="panel mb-6 grid gap-4 sm:grid-cols-3 sm:gap-6" aria-label="Where this request is">

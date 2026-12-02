@@ -8,27 +8,6 @@ import type { FormState } from "@/lib/types";
 // Server actions for logging in and out and for a forgotten password.
 // Passwords are checked and stored (hashed) by Supabase Auth, never by us.
 
-export async function logIn(_state: FormState, formData: FormData): Promise<FormState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  if (!email || !password) {
-    return { error: "Type your email and password." };
-  }
-
-  const supabase = await getServerSupabase();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) {
-    if (error.message.toLowerCase().includes("not confirmed")) {
-      return { error: "Please open the confirmation link we sent to your email first." };
-    }
-    if (error.status === 429) {
-      return { error: "Too many attempts. Please wait a few minutes and try again." };
-    }
-    return { error: "The email or password is not correct." };
-  }
-  redirect("/home");
-}
-
 export async function logOut() {
   const supabase = await getServerSupabase();
   await supabase.auth.signOut();

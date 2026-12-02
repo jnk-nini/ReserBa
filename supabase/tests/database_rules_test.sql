@@ -119,18 +119,18 @@ select
 grant select on ids to authenticated;
 
 with a as (
-  insert into public.amenities (name, type, open_time, close_time, buffer_minutes, rate_resident, rate_nonresident, deposit)
-  values ('Test Clubhouse', 'clubhouse', '08:00', '22:00', 60, 500, 800, 1000)
+  insert into public.amenities (name, type, open_time, close_time, buffer_minutes, rate_resident, rate_nonresident, deposit, downpayment_percent)
+  values ('Test Clubhouse', 'clubhouse', '08:00', '22:00', 60, 500, 800, 1000, 0)
   returning amenity_id
 ) update ids set clubhouse = (select amenity_id from a);
 with a as (
-  insert into public.amenities (name, type, open_time, close_time, buffer_minutes, rate_resident, rate_nonresident, deposit)
-  values ('Test Court', 'court', '06:00', '22:00', 0, 100, 150, 0)
+  insert into public.amenities (name, type, open_time, close_time, buffer_minutes, rate_resident, rate_nonresident, deposit, downpayment_percent)
+  values ('Test Court', 'court', '06:00', '22:00', 0, 100, 150, 0, 0)
   returning amenity_id
 ) update ids set court = (select amenity_id from a);
 with a as (
-  insert into public.amenities (name, type, open_time, close_time, buffer_minutes, rate_resident, rate_nonresident, deposit)
-  values ('Test Pool', 'pool', '08:00', '20:00', 30, 200, 300, 500)
+  insert into public.amenities (name, type, open_time, close_time, buffer_minutes, rate_resident, rate_nonresident, deposit, downpayment_percent)
+  values ('Test Pool', 'pool', '08:00', '20:00', 30, 200, 300, 500, 0)
   returning amenity_id
 ) update ids set pool = (select amenity_id from a);
 with e as (
@@ -483,6 +483,83 @@ begin
   perform pg_temp.record('R32', 'Voiding the payment voids its ledger income', '1', v_count::text);
   select reference_no into v_text from public.reservations where reservation_id = v_ana_res;
   perform pg_temp.record('R33', 'An approved reservation has a reference number', 'RB-', coalesce(v_text, 'none'));
+end;
+$$;
+
+------------------------------------------------------------------------
+-- Down payment (D01 to D04) and hold expiry (D05 to D09)
+------------------------------------------------------------------------
+do $$
+declare
+  i record;
+  v_res bigint;
+  v_stale bigint;
+  v_proof bigint;
+  v_walkin bigint;
+  v_fresh bigint;
+  v_old bigint;
+  v_text text;
+  v_seq_before bigint;
+begin
+  select * into i from ids;
+  -- The court asks for 50 percent. A 3 hour booking costs 300, so 150 is due.
+  update public.amenities set downpayment_percent = 50 where amenity_id = i.court;
+
+  perform pg_temp.attempt(i.ana, pg_temp.booking(i.court, pg_temp.at('08:00', 20), pg_temp.at('11:00', 20), i.ana), true);
+  select reservation_id into v_res from public.reservations where amenity_id = i.court and start_at = pg_temp.at('08:00', 20);
+  select last_value into v_seq_before from public.reservation_reference_seq;
+  perform pg_temp.record('D01', 'Approval with no down payment', 'rejected: Record the down payment first',
+    pg_temp.attempt(i.admin, format('update public.reservations set status = ''approved'' where reservation_id = %s', v_res)));
+  perform pg_temp.attempt(i.admin, format(
+    'insert into public.payments (reservation_id, amount, method, status) values (%s, 100, ''cash'', ''recorded'')', v_res), true);
+  perform pg_temp.record('D02', 'Approval with 100 of the 150 down payment', 'rejected: Record the down payment first',
+    pg_temp.attempt(i.admin, format('update public.reservations set status = ''approved'' where reservation_id = %s', v_res)));
+  -- Both refused approvals above must not have used a reference number.
+  perform pg_temp.record('D04', 'Refused approvals do not use a reference number', 'unchanged',
+    case when (select last_value from public.reservation_reference_seq) = v_seq_before then 'unchanged' else 'used' end);
+  perform pg_temp.attempt(i.admin, format(
+    'insert into public.payments (reservation_id, amount, method, status) values (%s, 50, ''cash'', ''recorded'')', v_res), true);
+  perform pg_temp.record('D03', 'Approval with the full 150 down payment', 'accepted',
+    pg_temp.attempt(i.admin, format('update public.reservations set status = ''approved'' where reservation_id = %s', v_res)));
+
+  -- Hold expiry. Four requests are made, then three are aged by 49 hours.
+  perform pg_temp.attempt(i.ana, pg_temp.booking(i.court, pg_temp.at('08:00', 21), pg_temp.at('09:00', 21), i.ana), true);
+  perform pg_temp.attempt(i.ben, pg_temp.booking(i.court, pg_temp.at('10:00', 21), pg_temp.at('11:00', 21), i.ben), true);
+  perform pg_temp.attempt(i.admin, format(
+    'insert into public.reservations (amenity_id, created_by, start_at, end_at, guest_name) values (%s, %L, %L, %L, ''Hold Guest'')',
+    i.court, i.admin, pg_temp.at('12:00', 21), pg_temp.at('13:00', 21)), true);
+  perform pg_temp.attempt(i.ana, pg_temp.booking(i.court, pg_temp.at('08:00', 22), pg_temp.at('09:00', 22), i.ana), true);
+  select reservation_id into v_stale from public.reservations where amenity_id = i.court and start_at = pg_temp.at('08:00', 21);
+  select reservation_id into v_proof from public.reservations where amenity_id = i.court and start_at = pg_temp.at('10:00', 21);
+  select reservation_id into v_walkin from public.reservations where amenity_id = i.court and start_at = pg_temp.at('12:00', 21);
+  select reservation_id into v_fresh from public.reservations where amenity_id = i.court and start_at = pg_temp.at('08:00', 22);
+  perform pg_temp.attempt(i.ben, format(
+    'insert into public.payments (reservation_id, amount, method) values (%s, 150, ''cash'')', v_proof), true);
+
+  -- created_at cannot be edited, so the rule that protects it is switched off for this one update.
+  alter table public.reservations disable trigger reservations_before_save;
+  update public.reservations set created_at = now() - interval '49 hours'
+    where reservation_id in (v_stale, v_proof, v_walkin);
+  alter table public.reservations enable trigger reservations_before_save;
+  perform public.expire_stale_holds();
+
+  select status into v_text from public.reservations where reservation_id = v_stale;
+  perform pg_temp.record('D05', 'No proof after 49 hours: cancelled', 'cancelled', v_text);
+  select status into v_text from public.reservations where reservation_id = v_proof;
+  perform pg_temp.record('D06', 'Proof sent: stays pending', 'pending', v_text);
+  select status into v_text from public.reservations where reservation_id = v_walkin;
+  perform pg_temp.record('D07', 'Administrator walk-in: stays pending', 'pending', v_text);
+  select status into v_text from public.reservations where reservation_id = v_fresh;
+  perform pg_temp.record('D08', 'New request: stays pending', 'pending', v_text);
+
+  -- A booking for a time held by an expired request is accepted without waiting for the schedule.
+  perform pg_temp.attempt(i.ana, pg_temp.booking(i.court, pg_temp.at('14:00', 23), pg_temp.at('15:00', 23), i.ana), true);
+  select reservation_id into v_old from public.reservations where amenity_id = i.court and start_at = pg_temp.at('14:00', 23);
+  alter table public.reservations disable trigger reservations_before_save;
+  update public.reservations set created_at = now() - interval '49 hours' where reservation_id = v_old;
+  alter table public.reservations enable trigger reservations_before_save;
+  perform pg_temp.record('D09', 'Same time as an expired request', 'accepted',
+    pg_temp.attempt(i.ben, pg_temp.booking(i.court, pg_temp.at('14:00', 23), pg_temp.at('15:00', 23), i.ben)));
 end;
 $$;
 

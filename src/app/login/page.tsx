@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import ActionForm from "@/components/action-form";
 import AuthFrame from "@/components/auth-frame";
-import PasswordInput from "@/components/password-input";
-import { logIn } from "../auth-actions";
+import LoginForm from "@/components/login-form";
 
 export const metadata: Metadata = {
   title: "Log in | ReserBa",
@@ -28,26 +26,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
       <Suspense>
         <LinkNotice searchParams={searchParams} />
       </Suspense>
-      <ActionForm
-        action={logIn}
-        submitLabel="Log in"
-        pendingLabel="Logging in..."
-        buttonClass="btn btn-primary btn-large mt-1"
-      >
-        <label className="label">
-          Email
-          <input name="email" type="email" required autoComplete="email" inputMode="email" className="input" />
-        </label>
-        <div className="label">
-          <span className="flex items-baseline justify-between gap-3">
-            <label htmlFor="password">Password</label>
-            <Link href="/forgot-password" className="text-[0.8125rem] font-medium text-brand hover:underline">
-              Forgot your password?
-            </Link>
-          </span>
-          <PasswordInput id="password" name="password" required autoComplete="current-password" />
-        </div>
-      </ActionForm>
+      <LoginForm />
       <p className="border-t border-line pt-5 text-[0.9375rem] text-ink-soft">
         New resident?{" "}
         <Link href="/signup" className="link">

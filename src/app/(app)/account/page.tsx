@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import ActionForm from "@/components/action-form";
 import PageHeader from "@/components/page-header";
+import PasswordInput from "@/components/password-input";
 import ProofUpload from "@/components/proof-upload";
 import StatusBadge from "@/components/status-badge";
 import { requireUser } from "@/lib/auth";
 import { proofLink } from "@/lib/links";
+import { setNewPassword } from "@/app/auth-actions";
 import { saveProfile } from "./actions";
 
 export const metadata: Metadata = {
@@ -85,6 +87,21 @@ export default async function AccountPage() {
                 autoComplete="street-address"
                 className="input"
               />
+            </label>
+          </ActionForm>
+        </section>
+
+        <section className="panel">
+          <h2 className="mb-4 text-base font-semibold">Change your password</h2>
+          <ActionForm action={setNewPassword} submitLabel="Change password" pendingLabel="Saving...">
+            <label className="label">
+              New password
+              <PasswordInput name="password" required minLength={8} autoComplete="new-password" />
+              <span className="hint">At least 8 characters.</span>
+            </label>
+            <label className="label">
+              Type it again
+              <PasswordInput name="confirm_password" required minLength={8} autoComplete="new-password" />
             </label>
           </ActionForm>
         </section>

@@ -25,6 +25,7 @@ export async function saveAmenity(_state: FormState, formData: FormData): Promis
     rate_resident: Number(formData.get("rate_resident")),
     rate_nonresident: Number(formData.get("rate_nonresident")),
     deposit: Number(formData.get("deposit")),
+    downpayment_percent: Number(formData.get("downpayment_percent")),
     is_active: formData.get("is_active") === "on",
   };
 
@@ -37,6 +38,9 @@ export async function saveAmenity(_state: FormState, formData: FormData): Promis
   const numbers = [values.buffer_minutes, values.rate_resident, values.rate_nonresident, values.deposit];
   if (numbers.some((value) => Number.isNaN(value) || value < 0)) {
     return { error: "The buffer, rates, and deposit must be 0 or more." };
+  }
+  if (!(values.downpayment_percent >= 0 && values.downpayment_percent <= 100)) {
+    return { error: "The down payment must be between 0 and 100 percent." };
   }
 
   const supabase = await getServerSupabase();

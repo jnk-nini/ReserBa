@@ -81,6 +81,24 @@ export default function AmenityForm({ amenity }: { amenity?: Amenity }) {
           />
         </label>
         <label className="label">
+          Down payment (percent of the fee)
+          <input
+            name="downpayment_percent"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={100}
+            step="1"
+            required
+            defaultValue={amenity?.downpayment_percent ?? 50}
+            className="input number"
+          />
+          <span className="hint">
+            A request can be approved only after this share of the fee is recorded as paid. A request with
+            no payment proof is cancelled after 48 hours.
+          </span>
+        </label>
+        <label className="label">
           Resident rate per hour (pesos)
           <input
             name="rate_resident"

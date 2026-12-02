@@ -379,6 +379,16 @@ export default function Home() {
                   Sign up
                 </Link>
               </li>
+              <li>
+                <Link href="/privacy" className="text-ink-soft transition-colors duration-150 hover:text-ink">
+                  Privacy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="text-ink-soft transition-colors duration-150 hover:text-ink">
+                  Terms
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

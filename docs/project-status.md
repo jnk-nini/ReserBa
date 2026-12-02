@@ -47,7 +47,7 @@ Every click felt slow because the pages ran in Vercel's default region (United S
 
 ## How it was checked (Nov 15)
 
-- `supabase/tests/database_rules_test.sql`: 75 checks pass (the 30 conflict cases, fee checks, role access checks).
+- `supabase/tests/database_rules_test.sql`: 84 checks pass (the 30 conflict cases, fee checks, role access checks, down payment and hold expiry checks).
 - `supabase/tests/simultaneous_test.sh`: T23 and T30 pass with two real connections.
 - Full flow in a browser against the Supabase project: sign in as each role, upload proof of residency, verify a resident, book with equipment, see the conflict message, upload proof of payment, record it, approve, open the slip, block a date, encode a walk-in, add an expense, export both reports to PDF and Excel, read the audit log, check a reference number as guard.
 - `npm run lint` and `npm run build` finish without errors.
@@ -68,14 +68,14 @@ Things to do in the dashboards (not code):
 
 Things in the system that are limits, not bugs:
 
-6. A request that is waiting holds its time until the administrator decides. There is no automatic expiry, no limit on how many requests one resident can hold, and no limit on how far ahead someone can book.
+6. A request a resident makes is cancelled after 48 hours if it has no payment proof (Dec 2, migration 15). There is still no limit on how many requests one resident can hold and none on how far ahead someone can book. The expiry runs before every new booking and, if the pg_cron extension is on (Database, Extensions), every 15 minutes, so the calendar frees the time by itself.
 7. An amenity cannot close after midnight. Operating hours are within one calendar day.
 8. Deposit refunds are not recorded (decided Nov 8). A deposit payment can only be recorded or voided.
 9. Cancelling an approved reservation does not void its payments. The administrator voids them by hand.
 10. Lowering an equipment item's quantity below what is already requested is not checked.
-11. The administrator can approve a request without any payment recorded. This is on purpose: payment rules belong to the association.
+11. A request can be approved only after a down payment is recorded as paid (Dec 2, migration 15). The percent is set per amenity on the Amenities screen (default 50). This replaces the Nov 8 decision that approval needs no payment. A refused approval does not use up a reference number.
 12. The password reset link must be opened in the same browser that asked for it.
-13. `npm audit` reports the `xlsx` package (SheetJS on npm, version 0.18.5). The reported problems are about reading untrusted spreadsheet files; ReserBa only writes files. SheetJS publishes fixed versions only on its own site (`npm i https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`).
+13. Fixed (Nov 19): the Excel export now uses ExcelJS instead of the `xlsx` package (stuck at 0.18.5 on npm, CVE-2023-30533). Typed text that starts with = + - or @ (a resident name, a guest name, an expense note) gets an apostrophe in front so a spreadsheet program never reads it as a formula. `npm audit` no longer reports a high-severity problem; the one new moderate notice is for `uuid` functions ExcelJS does not call.
 14. The paper's Appendix C (Table 18) still needs the added columns, and now the `request_reservation` function (T18).
 
 ## Next steps

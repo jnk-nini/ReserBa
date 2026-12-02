@@ -235,8 +235,15 @@ export default function SignUpForm() {
         <input name="consent" type="checkbox" required className="mt-1 size-5 shrink-0" />
         <span>
           I agree that ReserBa may collect and keep my name, contact details and
-          address to manage amenity bookings, as described under the Data
-          Privacy Act of 2012 (RA 10173).
+          address to manage amenity bookings, as described in the{" "}
+          <Link href="/privacy" target="_blank" className="link">
+            privacy notice
+          </Link>{" "}
+          and the{" "}
+          <Link href="/terms" target="_blank" className="link">
+            terms of use
+          </Link>
+          , under the Data Privacy Act of 2012 (RA 10173).
         </span>
       </label>
 

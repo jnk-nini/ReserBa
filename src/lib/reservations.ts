@@ -4,7 +4,7 @@ import { sumMoney } from "./money";
 // A reservation as the detail screens read it: with its amenity, the person
 // who booked, its equipment lines, and its payments.
 export type ReservationDetail = Reservation & {
-  amenities: { name: string } | null;
+  amenities: { name: string; downpayment_percent: number } | null;
   booker: { full_name: string; contact_no: string | null } | null;
   reservation_equipment: Array<{
     id: number;
@@ -20,7 +20,7 @@ export type ReservationDetail = Reservation & {
 // The columns asked from the database for a ReservationDetail. The users table
 // is linked twice (who booked, who typed it in), so the link is named.
 export const reservationDetailColumns =
-  "*, amenities(name), booker:users!reservations_user_id_fkey(full_name, contact_no), " +
+  "*, amenities(name, downpayment_percent), booker:users!reservations_user_id_fkey(full_name, contact_no), " +
   "reservation_equipment(id, quantity, lent_at, returned_at, return_condition, equipment(name, rate)), " +
   "payments(*)";
 

@@ -472,6 +472,10 @@ export default function BookingForm({ amenities, equipment, walkIn = false, spon
             <dt>Total fee</dt>
             <dd>{formatMoney(fee)}</dd>
           </div>
+          <div className="flex justify-between gap-3 font-semibold">
+            <dt>Down payment ({Number(amenity.downpayment_percent)}%)</dt>
+            <dd>{formatMoney(Math.round(fee * Number(amenity.downpayment_percent)) / 100)}</dd>
+          </div>
           <div className="flex justify-between gap-3">
             <dt className="text-ink-soft">Security deposit</dt>
             <dd>{formatMoney(amenity.deposit)}</dd>
@@ -480,8 +484,8 @@ export default function BookingForm({ amenities, equipment, walkIn = false, spon
         <p className="mt-4 flex gap-2 text-[0.8125rem] text-ink-soft">
           <Icon name="shield" className="mt-0.5 size-4" />
           <span>
-            The request is saved as waiting for approval. Payment is made to the HOA in cash or by e-wallet, outside
-            this system.
+            The request is saved as waiting for approval. Pay the down payment to the HOA in cash or by e-wallet and send
+            the proof within 48 hours, or the request is cancelled.
           </span>
         </p>
       </aside>

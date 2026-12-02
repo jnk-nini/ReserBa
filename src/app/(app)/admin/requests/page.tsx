@@ -26,8 +26,7 @@ const tabs = [
   { key: "cancelled", label: "Cancelled" },
 ];
 
-// The requests queue (FR-16). Requests that are waiting come first, oldest at
-// the top, so they are decided in the order they arrived.
+// The requests queue (FR-16). The newest request is at the top.
 export default async function RequestsPage({ searchParams }: PageProps<"/admin/requests">) {
   await requireRole("admin");
   const params = await searchParams;
@@ -43,14 +42,14 @@ export default async function RequestsPage({ searchParams }: PageProps<"/admin/r
       .from("reservations")
       .select(columns.replace("payments(status)", "payments!inner(status)"))
       .eq("payments.status", "submitted")
-      .order("start_at");
+      .order("created_at", { ascending: false });
     rows = (data ?? []) as unknown as Row[];
   } else {
     const { data } = await supabase
       .from("reservations")
       .select(columns)
       .eq("status", show)
-      .order(show === "pending" ? "created_at" : "start_at", { ascending: show === "pending" })
+      .order(show === "pending" ? "created_at" : "start_at", { ascending: false })
       .limit(200);
     rows = (data ?? []) as unknown as Row[];
   }
@@ -68,7 +67,7 @@ export default async function RequestsPage({ searchParams }: PageProps<"/admin/r
       {rows.length === 0 ? (
         <EmptyState icon="inbox" title="Nothing here">
           {show === "pending"
-            ? "No request is waiting for a decision. New ones appear here, oldest first."
+            ? "No request is waiting for a decision. New ones appear here, newest first."
             : "No reservation matches this filter."}
         </EmptyState>
       ) : (
