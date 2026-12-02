@@ -181,8 +181,8 @@ function Tile({
 }) {
   const tones = {
     plain: "border-line bg-surface shadow-low",
-    dark: "border-transparent bg-brand text-on-brand",
-    lime: "border-transparent bg-lime text-brand",
+    dark: "border-transparent bg-stage text-on-stage",
+    lime: "border-transparent bg-lime text-on-lime",
   };
   return (
     <div
@@ -210,27 +210,27 @@ export default function Home() {
             lime button is the only bright thing, so it is the next place the
             eye goes; the working box below it proves the claim. */}
         <section className="mx-auto w-full max-w-6xl px-3 pt-20 sm:px-6 sm:pt-24">
-          <div className="grid gap-8 rounded-3xl bg-brand p-5 text-on-brand sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] lg:items-center lg:gap-14 lg:p-14">
+          <div className="grid gap-8 rounded-3xl bg-stage p-5 text-on-stage sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] lg:items-center lg:gap-14 lg:p-14">
             <div>
-              <p className="inline-flex animate-fade-up items-center gap-2 rounded-full bg-on-brand/10 px-3 py-1 text-[0.8125rem] font-semibold">
+              <p className="inline-flex animate-fade-up items-center gap-2 rounded-full bg-on-stage/10 px-3 py-1 text-[0.8125rem] font-semibold">
                 <span className="size-1.5 rounded-full bg-lime" aria-hidden="true" />
                 For homeowners associations
               </p>
               <h1 className="display mt-5 animate-fade-up text-[2.5rem] [animation-delay:80ms] sm:text-6xl lg:text-[3.75rem]">
                 Reserve the clubhouse, <em className="text-lime">without the back-and-forth.</em>
               </h1>
-              <p className="mt-5 max-w-[33rem] animate-fade-up text-base text-on-brand/75 [animation-delay:160ms] sm:text-lg">
+              <p className="mt-5 max-w-[33rem] animate-fade-up text-base text-on-stage/75 [animation-delay:160ms] sm:text-lg">
                 See your subdivision&rsquo;s free hours, send a request from your phone, and show a reference
                 number at the gate. Two bookings for the same time are refused, so no one is double booked.
               </p>
               <div className="mt-7 flex animate-fade-up flex-col gap-4 [animation-delay:240ms] sm:flex-row sm:items-center sm:gap-6">
-                <Link href="/signup" className="btn btn-large bg-lime text-brand hover:bg-lime/90">
+                <Link href="/signup" className="btn btn-large bg-lime text-on-lime hover:bg-lime/90">
                   Create a resident account
                   <Icon name="arrow" />
                 </Link>
                 <Link
                   href="/login"
-                  className="text-center text-base font-medium text-on-brand/85 underline decoration-on-brand/30 underline-offset-4 hover:decoration-on-brand sm:text-left"
+                  className="text-center text-base font-medium text-on-stage/85 underline decoration-on-stage/30 underline-offset-4 hover:decoration-on-stage sm:text-left"
                 >
                   I already have an account
                 </Link>
@@ -279,7 +279,7 @@ export default function Home() {
                     3
                   </span>
                   <h3 className="display mt-3 text-2xl sm:text-[1.75rem]">{steps[2].title}</h3>
-                  <p className="mt-2 max-w-md text-on-brand/75">{steps[2].text}</p>
+                  <p className="mt-2 max-w-md text-on-stage/75">{steps[2].text}</p>
                 </div>
                 <div className="rounded-2xl bg-surface p-4 text-ink sm:p-5" aria-hidden="true">
                   <SlipDrawing />
@@ -324,13 +324,13 @@ export default function Home() {
                 className={index === 0 ? "sm:col-span-2 lg:row-span-2" : index === rules.length - 1 ? "sm:col-span-2 lg:col-span-4" : ""}
               >
                 <Tile tone={index === 0 ? "lime" : index === 3 ? "dark" : "plain"} className="h-full">
-                  <span className={`number text-[0.8125rem] font-semibold ${index === 0 ? "text-brand/70" : index === 3 ? "text-lime" : "text-brass"}`} aria-hidden="true">
+                  <span className={`number text-[0.8125rem] font-semibold ${index === 0 ? "text-on-lime/70" : index === 3 ? "text-lime" : "text-brass"}`} aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <h3 className={`display mt-3 ${index === 0 ? "text-3xl sm:text-4xl lg:mt-24" : "text-xl sm:text-2xl"}`}>
                     {rule.title}
                   </h3>
-                  <p className={`mt-2 ${index === 0 ? "max-w-sm text-brand/80" : index === 3 ? "text-on-brand/75" : "text-ink-soft"}`}>
+                  <p className={`mt-2 ${index === 0 ? "max-w-sm text-on-lime/80" : index === 3 ? "text-on-stage/75" : "text-ink-soft"}`}>
                     {rule.text}
                   </p>
                 </Tile>
@@ -355,19 +355,19 @@ export default function Home() {
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-3 pb-16 sm:px-6 lg:pb-28">
-          <Reveal className="grid items-end gap-8 rounded-3xl bg-brand p-6 text-on-brand sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:p-14">
+          <Reveal className="grid items-end gap-8 rounded-3xl bg-stage p-6 text-on-stage sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:p-14">
             <div>
               <h2 className="display max-w-3xl text-[2rem] sm:text-5xl">Your next booking starts with a free hour.</h2>
-              <p className="mt-4 max-w-[34rem] text-base text-on-brand/75 sm:text-lg">
+              <p className="mt-4 max-w-[34rem] text-base text-on-stage/75 sm:text-lg">
                 Create your account, upload your proof of residency, and book once the HOA verifies it.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">
-              <Link href="/signup" className="btn btn-large bg-lime text-brand hover:bg-lime/90">
+              <Link href="/signup" className="btn btn-large bg-lime text-on-lime hover:bg-lime/90">
                 Create a resident account
                 <Icon name="arrow" />
               </Link>
-              <Link href="/login" className="btn btn-large border border-on-brand/30 text-on-brand hover:bg-on-brand/10">
+              <Link href="/login" className="btn btn-large border border-on-stage/30 text-on-stage hover:bg-on-stage/10">
                 Log in
               </Link>
             </div>

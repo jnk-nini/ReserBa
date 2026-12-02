@@ -71,19 +71,19 @@ export default async function HomePage() {
             {next ? (
               <Link
                 href={`/reservations/${next.reservation_id}`}
-                className="group block overflow-hidden rounded-2xl bg-brand text-on-brand shadow-high transition-transform duration-200 ease-settle hover:-translate-y-0.5"
+                className="group block overflow-hidden rounded-2xl bg-stage text-on-stage shadow-high transition-transform duration-200 ease-settle hover:-translate-y-0.5"
               >
                 <div className="flex items-start justify-between gap-4 p-5 sm:p-7">
                   <div className="min-w-0">
                     <p className="display text-[1.75rem] sm:text-[2.125rem]">{next.amenities?.name}</p>
-                    <p className="number mt-2 text-base text-on-brand/85">{formatDate(next.start_at)}</p>
-                    <p className="number text-base text-on-brand/85">
+                    <p className="number mt-2 text-base text-on-stage/85">{formatDate(next.start_at)}</p>
+                    <p className="number text-base text-on-stage/85">
                       {formatTime(next.start_at)} to {formatTime(next.end_at)}
                     </p>
                   </div>
                   <StatusBadge status={next.status} />
                 </div>
-                <div className="flex items-end justify-between gap-4 border-t border-on-brand/15 px-5 py-4 sm:px-7">
+                <div className="flex items-end justify-between gap-4 border-t border-on-stage/15 px-5 py-4 sm:px-7">
                   <div>
                     <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-lime uppercase">
                       {next.reference_no ? "Reference number" : "Request number"}

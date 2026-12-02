@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f4f2ed",
+  themeColor: "#0c1310",
   viewportFit: "cover",
 };
 
@@ -49,7 +49,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${title.variable} ${body.variable} ${code.variable} h-full antialiased`}
+      // The script below may set data-theme before React runs.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Dark is the default. This runs before the first paint so a person who chose light never sees a dark flash. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="flex min-h-full flex-col">
         <OfflineBanner />
         {children}

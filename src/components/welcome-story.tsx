@@ -125,12 +125,12 @@ function Pinned() {
             <li
               key={step.title}
               className={`border-l-2 py-4 pl-6 transition-[opacity,border-color] duration-500 ${
-                index === active ? "border-lime opacity-100" : "border-on-brand/20 opacity-40"
+                index === active ? "border-lime opacity-100" : "border-on-stage/20 opacity-40"
               }`}
             >
               <span className="number text-sm font-semibold text-lime">{String(index + 1).padStart(2, "0")}</span>
               <h3 className="display mt-1 text-4xl">{step.title}</h3>
-              <p className="mt-3 max-w-md text-on-brand/75">{step.text}</p>
+              <p className="mt-3 max-w-md text-on-stage/75">{step.text}</p>
             </li>
           ))}
         </ol>
@@ -158,10 +158,10 @@ function Stacked() {
       {steps.map((step, index) => {
         const Scene = scenes[index];
         return (
-          <Reveal as="li" key={step.title} className="rounded-3xl bg-on-brand/[0.07] p-5 sm:p-7">
+          <Reveal as="li" key={step.title} className="rounded-3xl bg-on-stage/[0.07] p-5 sm:p-7">
             <span className="number text-sm font-semibold text-lime">{String(index + 1).padStart(2, "0")}</span>
             <h3 className="display mt-1 text-[1.75rem]">{step.title}</h3>
-            <p className="mt-2 text-on-brand/75">{step.text}</p>
+            <p className="mt-2 text-on-stage/75">{step.text}</p>
             <div className={`${frame} mt-5 max-w-none`} aria-hidden="true">
               <Scene />
             </div>

@@ -92,7 +92,7 @@ export default async function AdminDashboardPage() {
                 <Link
                   href={item.href}
                   className={`group flex h-full items-center justify-between gap-4 rounded-3xl border p-5 transition-[transform,box-shadow] duration-200 ease-settle hover:-translate-y-0.5 active:scale-[0.98] sm:flex-col sm:items-start sm:gap-8 sm:p-6 ${
-                    hot ? "border-transparent bg-brand text-on-brand shadow-high" : "border-line bg-surface shadow-low hover:shadow-high"
+                    hot ? "border-transparent bg-stage text-on-stage shadow-high" : "border-line bg-surface shadow-low hover:shadow-high"
                   }`}
                 >
                   <span className="flex items-baseline gap-3 sm:flex-col sm:gap-2">
@@ -101,10 +101,10 @@ export default async function AdminDashboardPage() {
                     >
                       {item.count}
                     </span>
-                    <span className={`text-[0.9375rem] ${hot ? "text-on-brand/80" : "text-ink-soft"}`}>{item.label}</span>
+                    <span className={`text-[0.9375rem] ${hot ? "text-on-stage/80" : "text-ink-soft"}`}>{item.label}</span>
                   </span>
                   <span
-                    className={`flex shrink-0 items-center gap-1 text-sm font-semibold ${hot ? "text-on-brand" : item.count > 0 ? "text-brand" : "text-ink-soft"}`}
+                    className={`flex shrink-0 items-center gap-1 text-sm font-semibold ${hot ? "text-on-stage" : item.count > 0 ? "text-brand" : "text-ink-soft"}`}
                   >
                     {item.count > 0 ? item.action : "All clear"}
                     {item.count > 0 && (

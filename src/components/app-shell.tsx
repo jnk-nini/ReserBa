@@ -4,6 +4,7 @@ import Icon from "./icon";
 import Logo from "./logo";
 import MobileTabs from "./mobile-tabs";
 import NotificationToast from "./notification-toast";
+import ThemeToggle from "./theme-toggle";
 import { avatarStyle } from "@/lib/avatar";
 import { SideLinks, type NavItem } from "./nav-links";
 
@@ -116,6 +117,10 @@ export default function AppShell({ fullName, avatarColor, roleName, items, logOu
               <span className="block truncate text-ink-soft">{roleName}</span>
             </span>
           </Link>
+          <ThemeToggle
+            labeled
+            className="flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] font-medium text-ink-soft transition-colors duration-150 hover:bg-ground hover:text-ink"
+          />
           <form action={logOut}>
             <button
               type="submit"

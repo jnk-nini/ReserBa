@@ -4,7 +4,10 @@
    text-ink, bg-brand ...) so a colour is changed here once, not on every page.
 
    The rules behind the look:
-   - a warm stone canvas, near-white surfaces, hairline borders;
+   - dark is the main theme (a green-black canvas, raised dark surfaces, a lime
+     accent); light is the same system on a warm stone canvas, chosen with the
+     toggle. The dark values are the override block further down;
+   - a warm stone canvas, near-white surfaces, hairline borders (light);
    - one brand colour (deep evergreen), used for the main action and for
      "this is yours";
    - one quiet accent (brass), only for small marks such as a rule or a label,
@@ -29,6 +32,13 @@
   --color-brass: #9a7634;
   --color-brass-soft: #d9c9a3;
   --color-lime: #cdee73;
+
+  /* A deep evergreen surface (the hero, the big tiles) and the colours that
+     sit on it. It stays evergreen in both themes, while "brand" (the colour
+     of buttons and links) turns lime in dark. */
+  --color-stage: #14392d;
+  --color-on-stage: #fbfaf6;
+  --color-on-lime: #14392d;
 
   /* One colour per reservation state, used the same way everywhere. */
   --color-approved: #1c6b47;
@@ -158,6 +168,42 @@
       opacity: 1;
       transform: translateY(0) scale(1);
     }
+  }
+}
+
+/* The dark theme, which is the main one. It applies unless the person chose
+   light with the toggle (data-theme="light", kept in localStorage). Printing
+   always uses the light values, so a slip never prints as light text on white.
+   Dark palettes get a brighter accent and softer text, not white on black. */
+@media not print {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --color-ground: #0c1310;
+    --color-surface: #131c17;
+    --color-ink: #e9eee9;
+    --color-ink-soft: #9aa69e;
+    --color-line: #222d27;
+    --color-line-strong: #34423a;
+
+    --color-brand: #cdee73;
+    --color-brand-strong: #e1f6a0;
+    --color-brand-tint: #1b2a21;
+    --color-on-brand: #10261c;
+    --color-brass: #cdb06a;
+
+    --color-stage: #16382b;
+
+    --color-approved: #7ddba4;
+    --color-approved-tint: #12301f;
+    --color-pending: #eab654;
+    --color-pending-tint: #33270d;
+    --color-refused: #f2918a;
+    --color-refused-tint: #3b1916;
+    --color-closed: #9aa69e;
+    --color-closed-tint: #1e2823;
+
+    --shadow-low: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-high: 0 1px 2px rgb(0 0 0 / 0.5), 0 18px 44px -18px rgb(0 0 0 / 0.7);
   }
 }
 

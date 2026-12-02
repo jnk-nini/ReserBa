@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Logo from "./logo";
+import ThemeToggle from "./theme-toggle";
 
 // The bar at the top of the first page. It is plain until the visitor scrolls,
 // then gets a hairline and a soft white background so the links stay readable.
@@ -46,6 +47,7 @@ export default function SiteHeader({ sections }: { sections: Array<{ href: strin
           </ul>
         </nav>
         <div className="flex items-center gap-2">
+          <ThemeToggle className="flex size-10 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-colors duration-150 hover:text-ink" />
           <Link
             href="/login"
             className="flex min-h-10 items-center rounded-lg px-3 text-[0.9375rem] font-semibold text-ink transition-colors duration-150 hover:text-brand"

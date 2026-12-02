@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { avatarStyle } from "@/lib/avatar";
 import Icon from "./icon";
+import ThemeToggle from "./theme-toggle";
 
 // The round button with the person's initials in the top bar of a phone. A tap
 // opens a sheet with who is signed in, the link to their account, and the log
@@ -74,6 +75,7 @@ export default function AccountMenu({
               Settings
               <Icon name="chevron-right" className="ml-auto size-4 text-ink-soft/60" />
             </Link>
+            <ThemeToggle labeled className="sheet-row w-full cursor-pointer" />
             <form action={logOut}>
               <button type="submit" className="sheet-row w-full cursor-pointer text-refused">
                 <Icon name="logout" />

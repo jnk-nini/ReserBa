@@ -96,9 +96,9 @@ export default function NotificationToast() {
     >
       <Link
         href={toast.link ?? "/notifications"}
-        className={`pointer-events-auto flex items-start gap-3 rounded-2xl bg-brand p-4 text-on-brand shadow-high ${leaving ? "animate-toast-out" : "animate-toast-in"}`}
+        className={`pointer-events-auto flex items-start gap-3 rounded-2xl bg-stage p-4 text-on-stage shadow-high ${leaving ? "animate-toast-out" : "animate-toast-in"}`}
       >
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime text-brand">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lime text-on-lime">
           <Icon name="bell" className="size-5" />
         </span>
         <span className="min-w-0 text-[0.9375rem] leading-snug font-medium">{toast.message}</span>

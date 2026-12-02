@@ -24,15 +24,15 @@ export default function AuthFrame({
 }) {
   return (
     <div className="flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="relative hidden flex-col justify-between overflow-hidden bg-brand p-12 text-on-brand lg:flex xl:p-16">
-        <Link href="/" className="self-start rounded-lg focus-visible:outline-on-brand" aria-label="ReserBa, home">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-stage p-12 text-on-stage lg:flex xl:p-16">
+        <Link href="/" className="self-start rounded-lg focus-visible:outline-on-stage" aria-label="ReserBa, home">
           <Logo onDark />
         </Link>
 
         {/* The gate of the logo, very large and very faint, as the only ornament. */}
         <svg
           viewBox="5 4 22 24"
-          className="pointer-events-none absolute -right-24 -bottom-16 h-[34rem] text-on-brand/[0.04]"
+          className="pointer-events-none absolute -right-24 -bottom-16 h-[34rem] text-on-stage/[0.04]"
           aria-hidden="true"
         >
           <path d="M7.5 25V15a8.5 8.5 0 0 1 7.5-8.44V25z" fill="currentColor" />
@@ -44,7 +44,7 @@ export default function AuthFrame({
           <p className="display mt-8 max-w-md text-[2.75rem] xl:text-[3.25rem]">
             The clubhouse, the court, and the pool. <em>Reserved properly.</em>
           </p>
-          <ul className="mt-10 flex flex-col gap-3.5 text-on-brand/80">
+          <ul className="mt-10 flex flex-col gap-3.5 text-on-stage/80">
             {reminders.map((line) => (
               <li key={line} className="flex items-center gap-3">
                 <Icon name="check" className="size-4 text-brass-soft" />
@@ -54,7 +54,7 @@ export default function AuthFrame({
           </ul>
         </div>
 
-        <p className="relative text-sm text-on-brand/55">Amenity booking for homeowners associations</p>
+        <p className="relative text-sm text-on-stage/55">Amenity booking for homeowners associations</p>
       </aside>
 
       <div className="flex flex-1 flex-col">

@@ -77,7 +77,7 @@ export default async function SlipPage({ params }: PageProps<"/reservations/[id]
 
       {/* Drawn like a ticket: the reference number on top, a torn edge, the details below. */}
       <article className="mx-auto max-w-md overflow-hidden rounded-2xl border border-line bg-surface shadow-high print:max-w-none print:rounded-none print:border-0 print:shadow-none">
-        <header className="bg-brand px-6 pt-5 pb-6 text-on-brand print:bg-transparent print:px-0 print:text-ink">
+        <header className="bg-stage px-6 pt-5 pb-6 text-on-stage print:bg-transparent print:px-0 print:text-ink">
           <div className="flex items-center justify-between gap-3">
             <span className="print:hidden">
               <Logo onDark />
@@ -89,14 +89,14 @@ export default async function SlipPage({ params }: PageProps<"/reservations/[id]
               Reservation slip
             </p>
           </div>
-          <p className="mt-7 text-[0.6875rem] font-semibold tracking-[0.14em] text-on-brand/70 uppercase print:text-ink-soft">
+          <p className="mt-7 text-[0.6875rem] font-semibold tracking-[0.14em] text-on-stage/70 uppercase print:text-ink-soft">
             Reference number
           </p>
           <p className="mt-1 font-mono text-[2.75rem] leading-none font-semibold tracking-wider">
             {reservation.reference_no}
           </p>
           <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold">
-            <span className="flex size-4 items-center justify-center rounded-full bg-on-brand text-brand print:bg-approved print:text-on-brand">
+            <span className="flex size-4 items-center justify-center rounded-full bg-on-stage text-brand print:bg-approved print:text-on-stage">
               <Icon name="check" className="size-2.5" />
             </span>
             Approved by the HOA

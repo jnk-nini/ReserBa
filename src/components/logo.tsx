@@ -23,14 +23,14 @@ export default function Logo({ onDark = false }: { onDark?: boolean }) {
     <span className="inline-flex items-center gap-2.5">
       {onDark ? (
         <svg viewBox="5 4 22 24" className="h-8 w-[1.85rem]" aria-hidden="true">
-          <path d={leftLeaf} fill="var(--color-on-brand)" />
+          <path d={leftLeaf} fill="var(--color-on-stage)" />
           <path d={rightLeaf} fill="var(--color-brass-soft)" />
         </svg>
       ) : (
         <LogoMark />
       )}
       <span
-        className={`display text-[1.625rem] leading-none font-semibold ${onDark ? "text-on-brand" : "text-ink"}`}
+        className={`display text-[1.625rem] leading-none font-semibold ${onDark ? "text-on-stage" : "text-ink"}`}
       >
         ReserBa
       </span>
