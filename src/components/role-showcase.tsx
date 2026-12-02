@@ -209,7 +209,7 @@ export default function RoleShowcase() {
         id="role-panel"
         role="tabpanel"
         aria-labelledby={`tab-${role.id}`}
-        className="mt-10 grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16"
+        className="mt-10 grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16"
       >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div

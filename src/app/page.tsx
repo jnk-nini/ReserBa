@@ -230,7 +230,7 @@ export default function Home() {
                 </Link>
                 <Link
                   href="/login"
-                  className="text-center text-base font-medium text-on-stage/85 underline decoration-on-stage/30 underline-offset-4 hover:decoration-on-stage sm:text-left"
+                  className="flex min-h-11 items-center justify-center text-base font-medium text-on-stage/85 underline sm:justify-start decoration-on-stage/30 underline-offset-4 hover:decoration-on-stage sm:text-left"
                 >
                   I already have an account
                 </Link>

@@ -92,7 +92,7 @@ export default function LoginForm() {
       <div className="label">
         <span className="flex items-baseline justify-between gap-3">
           <label htmlFor="password">Password</label>
-          <Link href="/forgot-password" className="text-[0.8125rem] font-medium text-brand hover:underline">
+          <Link href="/forgot-password" className="-my-3 py-3 text-[0.8125rem] font-medium text-brand hover:underline">
             Forgot your password?
           </Link>
         </span>

@@ -101,7 +101,7 @@ export default function WelcomePage() {
                   Create an account
                   <Icon name="arrow" />
                 </Link>
-                <a href="#story" className="link text-center text-base sm:text-left">
+                <a href="#story" className="link flex min-h-11 items-center justify-center text-base sm:justify-start">
                   See how a request travels
                 </a>
               </div>
