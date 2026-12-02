@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getSupabase } from "@/lib/supabase";
+import { cleanUsername } from "@/lib/username";
 import PasswordInput from "./password-input";
 import Spinner from "./spinner";
 
@@ -19,15 +20,33 @@ export default function LoginForm() {
   async function logIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const email = String(form.get("email") ?? "").trim();
+    const who = String(form.get("who") ?? "").trim();
     const password = String(form.get("password") ?? "");
-    if (!email || !password) {
-      setError("Type your email and password.");
+    if (!who || !password) {
+      setError("Type your username and password.");
       return;
     }
     setSending(true);
     setError("");
-    const { error: failure } = await getSupabase().auth.signInWithPassword({ email, password });
+    const supabase = getSupabase();
+    // A username is turned into the email that Supabase logs in with. An
+    // email typed here is used as it is, so older accounts keep working.
+    let email = who;
+    if (!who.includes("@")) {
+      const { data, error: lookupFailure } = await supabase.rpc("login_email", { p_username: cleanUsername(who) });
+      if (lookupFailure) {
+        setSending(false);
+        setError("Could not reach the server. Check your internet and try again.");
+        return;
+      }
+      if (!data) {
+        setSending(false);
+        setError("The username or password is not correct.");
+        return;
+      }
+      email = data;
+    }
+    const { error: failure } = await supabase.auth.signInWithPassword({ email, password });
     if (failure) {
       setSending(false);
       if (failure.message.toLowerCase().includes("not confirmed")) {
@@ -37,7 +56,7 @@ export default function LoginForm() {
       } else if (failure.status === undefined || failure.status === 0) {
         setError("Could not reach the server. Check your internet and try again.");
       } else {
-        setError("The email or password is not correct.");
+        setError("The username or password is not correct.");
       }
       return;
     }
@@ -48,8 +67,16 @@ export default function LoginForm() {
   return (
     <form onSubmit={logIn} className="flex flex-col gap-4">
       <label className="label">
-        Email
-        <input name="email" type="email" required autoComplete="email" inputMode="email" className="input" />
+        Username or email
+        <input
+          name="who"
+          type="text"
+          required
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          className="input"
+        />
       </label>
       <div className="label">
         <span className="flex items-baseline justify-between gap-3">

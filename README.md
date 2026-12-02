@@ -49,10 +49,16 @@ The rules that protect the data (no overlapping reservations, buffer time, block
 
 ### First administrator
 
-Everyone who signs up starts as a resident. To make the first administrator, sign up, then run this once in the Supabase SQL editor with that person's email:
+Everyone who signs up starts as a resident. To make the first administrator, sign up with a username of your own (the names `admin`, `guard`, `staff`, `support`, `root`, `reserba`, and `hoa` are kept for the HOA and cannot be chosen at sign-up), then run this once in the Supabase SQL editor with that username:
 
 ```sql
-update public.users set role = 'admin' where email = 'the.email@example.com';
+update public.users set role = 'admin' where username = 'jenny.admin';
+```
+
+To give an account one of the kept names, for example `admin`, change it in the SQL editor too:
+
+```sql
+update public.users set username = 'admin' where username = 'jenny.admin';
 ```
 
 After that, an administrator can make guard or administrator accounts from the People screen.

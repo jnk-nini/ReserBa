@@ -563,6 +563,64 @@ begin
 end;
 $$;
 
+------------------------------------------------------------------------
+-- Usernames (U01 to U09)
+------------------------------------------------------------------------
+do $$
+declare
+  i record;
+  v_text text;
+  v_bool boolean;
+begin
+  select * into i from ids;
+  update public.users set username = 'ana' where user_id = i.ana;
+  update public.users set username = 'ben' where user_id = i.ben;
+
+  -- Before anyone is signed in (the anon role), as the login form does.
+  set local role anon;
+  select public.login_email('  ANA ') into v_text;
+  reset role;
+  perform pg_temp.record('U01', 'Login lookup ignores case and spaces', 'test.ana@reserba.test', coalesce(v_text, 'none'));
+  set local role anon;
+  select public.login_email('nobody') into v_text;
+  reset role;
+  perform pg_temp.record('U02', 'Unknown username gives nothing', 'none', coalesce(v_text, 'none'));
+
+  set local role anon;
+  select public.username_available('Fresh.name') into v_bool;
+  reset role;
+  perform pg_temp.record('U03', 'A free username is available', 'true', v_bool::text);
+  set local role anon;
+  select concat_ws(',', public.username_available('ana'), public.username_available('admin'), public.username_available('ab'),
+                   public.username_available('has space')) into v_text;
+  reset role;
+  perform pg_temp.record('U04', 'Taken, reserved, too short, and bad characters are not available', 'f,f,f,f', v_text);
+
+  perform pg_temp.record('U05', 'Two people cannot share a username', 'rejected',
+    pg_temp.attempt(i.admin, format('update public.users set username = ''ana'' where user_id = %L', i.ben)));
+  perform pg_temp.record('U06', 'A resident cannot change their own username', 'rejected: Only an administrator',
+    pg_temp.attempt(i.ana, format('update public.users set username = ''ana2'' where user_id = %L', i.ana)));
+  perform pg_temp.record('U07', 'An administrator can change a username', 'accepted',
+    pg_temp.attempt(i.admin, format('update public.users set username = ''ana.r'' where user_id = %L', i.ana)));
+
+  -- Sign-up with the username in the form data, as the browser sends it.
+  begin
+    insert into auth.users (id, email, raw_user_meta_data) values
+      ('00000000-0000-4000-a000-000000000010', 'reserved@reserba.test',
+       '{"full_name": "Reserved Name", "consent": "true", "username": "Admin"}');
+    v_text := 'accepted';
+  exception when others then
+    v_text := 'rejected: ' || sqlerrm;
+  end;
+  perform pg_temp.record('U08', 'Sign-up with a reserved username', 'rejected: That username is reserved', v_text);
+  insert into auth.users (id, email, raw_user_meta_data) values
+    ('00000000-0000-4000-a000-000000000011', 'zed@reserba.test',
+     '{"full_name": "Zed Resident", "consent": "true", "username": " Zed_1 "}');
+  select username into v_text from public.users where user_id = '00000000-0000-4000-a000-000000000011';
+  perform pg_temp.record('U09', 'Sign-up stores the username in lowercase', 'zed_1', coalesce(v_text, 'none'));
+end;
+$$;
+
 select test_id, scenario, expected, actual, case when pass then 'PASS' else 'FAIL' end as result
 from test_results
 order by

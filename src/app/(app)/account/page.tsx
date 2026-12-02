@@ -5,6 +5,7 @@ import PasswordInput from "@/components/password-input";
 import ProofUpload from "@/components/proof-upload";
 import StatusBadge from "@/components/status-badge";
 import { requireUser } from "@/lib/auth";
+import { isPlaceholderEmail } from "@/lib/username";
 import { proofLink } from "@/lib/links";
 import { setNewPassword } from "@/app/auth-actions";
 import { saveProfile } from "./actions";
@@ -19,7 +20,10 @@ export default async function AccountPage() {
 
   return (
     <>
-      <PageHeader title="Account" description={user.email} />
+      <PageHeader
+        title="Account"
+        description={[user.username && `Username: ${user.username}`, !isPlaceholderEmail(user.email) && user.email].filter(Boolean).join(" · ")}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {isResident && (

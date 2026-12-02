@@ -10,6 +10,7 @@ import { proofLink } from "@/lib/links";
 import { getServerSupabase } from "@/lib/supabase-server";
 import { formatDate } from "@/lib/time";
 import type { UserRow } from "@/lib/types";
+import { isPlaceholderEmail } from "@/lib/username";
 import { changeRole, reviewResident } from "./actions";
 
 export const metadata: Metadata = {
@@ -58,7 +59,8 @@ export default async function ResidentsPage({ searchParams }: PageProps<"/admin/
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-semibold">{person.full_name}</h2>
                   <p className="truncate text-[0.9375rem] text-ink-soft">
-                    {person.email}
+                    {person.username && `@${person.username} · `}
+                    {isPlaceholderEmail(person.email) ? "no email" : person.email}
                     {person.contact_no && ` · ${person.contact_no}`}
                   </p>
                   <p className="text-[0.9375rem] text-ink-soft">{person.address ?? "No address given"}</p>

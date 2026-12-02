@@ -9,6 +9,7 @@ export type UserRow = {
   user_id: string;
   full_name: string;
   email: string;
+  username: string | null;
   contact_no: string | null;
   address: string | null;
   role: Role;

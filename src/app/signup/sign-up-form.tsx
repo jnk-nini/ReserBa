@@ -6,6 +6,7 @@ import { getSupabase } from "@/lib/supabase";
 import PasswordInput from "@/components/password-input";
 import Spinner from "@/components/spinner";
 import { checkProofFile, uploadProof } from "@/lib/upload";
+import { cleanUsername, placeholderEmail, usernamePattern } from "@/lib/username";
 
 // The sign-up form. It runs in the browser because it reacts to typing and
 // clicks. On submit it asks Supabase to create the account and sends the
@@ -37,6 +38,7 @@ export default function SignUpForm() {
     const fullName = String(form.get("full_name") ?? "").trim();
     const contactNo = String(form.get("contact_no") ?? "").trim();
     const address = String(form.get("address") ?? "").trim();
+    const username = cleanUsername(String(form.get("username") ?? ""));
     const email = String(form.get("email") ?? "").trim();
     const password = String(form.get("password") ?? "");
     const confirm = String(form.get("confirm_password") ?? "");
@@ -45,6 +47,13 @@ export default function SignUpForm() {
     const proof = proofEntry instanceof File && proofEntry.size > 0 ? proofEntry : null;
 
     // Checks that the browser cannot do alone.
+    if (!usernamePattern.test(username)) {
+      setStatus({
+        kind: "error",
+        message: "The username needs 3 to 20 letters, numbers, dots, or underscores. No spaces.",
+      });
+      return;
+    }
     if (password.length < 8) {
       setStatus({ kind: "error", message: "The password needs at least 8 characters." });
       return;
@@ -72,8 +81,16 @@ export default function SignUpForm() {
     setStatus({ kind: "sending" });
     try {
       const supabase = getSupabase();
+      // Taken or reserved usernames are refused before the account is made, so
+      // the person gets a clear sentence and not a general error.
+      const { data: free, error: freeError } = await supabase.rpc("username_available", { p_username: username });
+      if (freeError) throw freeError;
+      if (!free) {
+        setStatus({ kind: "error", message: "That username is taken or not allowed. Please choose another." });
+        return;
+      }
       const { data, error } = await supabase.auth.signUp({
-        email,
+        email: email || placeholderEmail(username),
         password,
         options: {
           // Where the confirmation link in the email comes back to.
@@ -81,6 +98,7 @@ export default function SignUpForm() {
           // These keys must match what the database trigger reads.
           data: {
             full_name: fullName,
+            username,
             contact_no: contactNo,
             address,
             consent: "true",
@@ -97,7 +115,7 @@ export default function SignUpForm() {
       if (data.user && data.user.identities?.length === 0) {
         setStatus({
           kind: "error",
-          message: "This email is already registered.",
+          message: "This email is already registered. Try logging in, or use another email.",
         });
         return;
       }
@@ -196,14 +214,27 @@ export default function SignUpForm() {
       </label>
 
       <label className="label">
-        Email
+        Username
         <input
-          name="email"
-          type="email"
+          name="username"
+          type="text"
           required
-          autoComplete="email"
+          minLength={3}
+          maxLength={20}
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
           className={inputClass}
         />
+        <span className="hint">You log in with this. 3 to 20 letters, numbers, dots, or underscores.</span>
+      </label>
+
+      <label className="label">
+        Email (optional)
+        <input name="email" type="email" autoComplete="email" className={inputClass} />
+        <span className="hint">
+          Only needed to reset your password by email. Without one, ask the HOA administrator to reset it.
+        </span>
       </label>
 
       <label className="label">
@@ -273,6 +304,9 @@ function friendlyError(message: string): string {
   const text = message.toLowerCase();
   if (text.includes("already registered")) {
     return "This email is already registered.";
+  }
+  if (text.includes("email") && text.includes("invalid")) {
+    return "That email address is not accepted. Check it, or ask the HOA administrator for help.";
   }
   if (text.includes("password")) {
     return "That password is not accepted. Try a longer one.";

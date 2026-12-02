@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getServerSupabase } from "@/lib/supabase-server";
 import type { FormState } from "@/lib/types";
+import { cleanUsername, isPlaceholderEmail } from "@/lib/username";
 
 // Server actions for logging in and out and for a forgotten password.
 // Passwords are checked and stored (hashed) by Supabase Auth, never by us.
@@ -17,20 +18,33 @@ export async function logOut() {
 // Sends the "reset your password" email. The answer is the same whether or not
 // the email has an account, so nobody can use this form to find out who is
 // registered.
+const noEmailNotice =
+  "If that account has an email, a link to set a new password is on its way. Open it on this device. If you signed up without an email, ask the HOA administrator to reset your password.";
+
 export async function requestPasswordReset(_state: FormState, formData: FormData): Promise<FormState> {
-  const email = String(formData.get("email") ?? "").trim();
-  if (!email) {
-    return { error: "Type the email you signed up with." };
+  const who = String(formData.get("who") ?? "").trim();
+  if (!who) {
+    return { error: "Type your username or the email you signed up with." };
   }
   const origin = (await headers()).get("origin") ?? "";
   const supabase = await getServerSupabase();
+  let email: string | null = who;
+  if (!who.includes("@")) {
+    const { data } = await supabase.rpc("login_email", { p_username: cleanUsername(who) });
+    email = data;
+  }
+  // The answer is the same for every account, so this form cannot be used to
+  // find out who is registered. A placeholder email cannot receive mail.
+  if (!email || isPlaceholderEmail(email)) {
+    return { ok: noEmailNotice };
+  }
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/auth/callback?next=/reset-password`,
   });
   if (error?.status === 429) {
     return { error: "Too many attempts. Please wait a few minutes and try again." };
   }
-  return { ok: "If that email has an account, a link to set a new password is on its way. Open it on this device." };
+  return { ok: noEmailNotice };
 }
 
 export async function setNewPassword(_state: FormState, formData: FormData): Promise<FormState> {

@@ -47,7 +47,7 @@ Every click felt slow because the pages ran in Vercel's default region (United S
 
 ## How it was checked (Nov 15)
 
-- `supabase/tests/database_rules_test.sql`: 84 checks pass (the 30 conflict cases, fee checks, role access checks, down payment and hold expiry checks).
+- `supabase/tests/database_rules_test.sql`: 93 checks pass (the 30 conflict cases, fee checks, role access checks, down payment, hold expiry, and username checks).
 - `supabase/tests/simultaneous_test.sh`: T23 and T30 pass with two real connections.
 - Full flow in a browser against the Supabase project: sign in as each role, upload proof of residency, verify a resident, book with equipment, see the conflict message, upload proof of payment, record it, approve, open the slip, block a date, encode a walk-in, add an expense, export both reports to PDF and Excel, read the audit log, check a reference number as guard.
 - `npm run lint` and `npm run build` finish without errors.

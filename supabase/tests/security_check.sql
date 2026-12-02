@@ -23,7 +23,8 @@ select 'function: ' || p.proname,
        case
          when p.proconfig is null or not exists (select 1 from unnest(p.proconfig) s where s like 'search_path=%')
            then 'CHECK: no fixed search_path'
-         when has_function_privilege('anon', p.oid, 'execute')
+         -- login_email and username_available are meant for logged-out visitors.
+         when has_function_privilege('anon', p.oid, 'execute') and p.proname not in ('login_email', 'username_available')
            then 'CHECK: anon can call it'
          else 'ok'
        end
@@ -42,7 +43,8 @@ where n.nspname = 'public'
     'reservation_equipment_check_quantity', 'reservation_equipment_update_fee',
     'reservations_before_save', 'users_protect_columns', 'write_audit_log',
     'audit_logs_block_changes', 'base_rental_fee', 'ledger_entries_guard', 'request_reservation',
-    'reservations_awaiting_downpayment', 'expire_stale_holds', 'expire_stale_holds_before_insert')
+    'reservations_awaiting_downpayment', 'expire_stale_holds', 'expire_stale_holds_before_insert',
+    'username_is_reserved', 'username_available', 'login_email')
 
 union all
 -- 5. Proof buckets are private, with a size and file-type limit.
