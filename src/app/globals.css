@@ -9,9 +9,11 @@
      "this is yours";
    - one quiet accent (brass), only for small marks such as a rule or a label,
      never for a button or a status;
+   - one bright accent (lime), only on evergreen surfaces: the main button,
+     a number, or a highlighted tile;
    - status colours only for status;
-   - a serif for titles, a plain sans for everything that is read or tapped,
-     one radius scale, two shadows. */
+   - a bold grotesque for titles, a plain sans for everything that is read or
+     tapped, one radius scale, two shadows. */
 @theme {
   --color-ground: #f4f2ed;
   --color-surface: #fdfcfa;
@@ -26,6 +28,7 @@
   --color-on-brand: #fbfaf6;
   --color-brass: #9a7634;
   --color-brass-soft: #d9c9a3;
+  --color-lime: #cdee73;
 
   /* One colour per reservation state, used the same way everywhere. */
   --color-approved: #1c6b47;
@@ -42,12 +45,11 @@
   --font-display: var(--font-title), ui-serif, Georgia, serif;
   --font-mono: var(--font-code), ui-monospace, monospace;
 
-  /* Corners are a little tighter than the Tailwind defaults, so panels look
-     tailored instead of bubbly. */
-  --radius-lg: 0.4375rem;
-  --radius-xl: 0.625rem;
-  --radius-2xl: 0.875rem;
-  --radius-3xl: 1.125rem;
+  /* Controls stay tight; tiles (the bento boxes) are generously round. */
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
 
   /* One low shadow for panels that sit on the page, one higher for things that
      float above it (menus, the sticky bar). Tinted with the ink colour. */
@@ -63,6 +65,31 @@
   --animate-ripple: ripple 0.55s ease-out forwards;
   --animate-fade-up: fade-up 0.6s var(--ease-settle) both;
   --animate-fade-in: fade-in 0.4s ease-out both;
+  /* A notification pop-up: in 250 ms, out 200 ms (20% quicker than in). */
+  --animate-toast-in: toast-in 0.25s var(--ease-settle) both;
+  --animate-toast-out: toast-out 0.2s ease-in both;
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--toast-from, 0.75rem)) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes toast-out {
+    from {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(var(--toast-from, 0.75rem)) scale(0.97);
+    }
+  }
 
   @keyframes ripple {
     from {
@@ -173,7 +200,7 @@
   h2,
   h3 {
     font-weight: 600;
-    letter-spacing: -0.011em;
+    letter-spacing: -0.02em;
     line-height: 1.2;
     text-wrap: balance;
   }
@@ -193,14 +220,19 @@
 
 @layer components {
   /* ---- Type ---- */
-  /* The serif, for page titles and the large lines of the first page. It is
-     drawn light, so it is only used at 22 pixels and up. */
+  /* The grotesque, for page titles, big numbers, and the large lines of the
+     first page. Tight tracking and a heavy weight make the first thing on a
+     screen the loudest. It has no italic, so an <em> in a title only takes the
+     colour it is given. */
   .display {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.012em;
-    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
     font-variant-numeric: lining-nums;
+  }
+  .display em {
+    font-style: normal;
   }
   /* A small label above a block: capitals, spaced out, quiet. */
   .eyebrow {

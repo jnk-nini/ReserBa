@@ -63,9 +63,8 @@ export default async function HomePage() {
         </h1>
       </header>
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-10">
-        <div className="flex min-w-0 flex-col gap-8">
-          <section aria-labelledby="next-title">
+      <div className="grid gap-x-4 gap-y-8 lg:grid-cols-3">
+          <section aria-labelledby="next-title" className="lg:col-span-2">
             <h2 id="next-title" className="eyebrow mb-3">
               Your next reservation
             </h2>
@@ -86,7 +85,7 @@ export default async function HomePage() {
                 </div>
                 <div className="flex items-end justify-between gap-4 border-t border-on-brand/15 px-5 py-4 sm:px-7">
                   <div>
-                    <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-brass-soft uppercase">
+                    <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-lime uppercase">
                       {next.reference_no ? "Reference number" : "Request number"}
                     </p>
                     <p className="mt-0.5 font-mono text-xl font-semibold tracking-wide">
@@ -118,7 +117,7 @@ export default async function HomePage() {
           </section>
 
           {later.length > 0 && (
-            <section aria-labelledby="later-title">
+            <section aria-labelledby="later-title" className="lg:col-span-2 lg:row-start-2">
               <div className="mb-3 flex items-baseline justify-between gap-3">
                 <h2 id="later-title" className="eyebrow">
                   Also coming up
@@ -148,43 +147,46 @@ export default async function HomePage() {
               </ul>
             </section>
           )}
-        </div>
 
-        <div className="flex flex-col gap-8">
-        <section aria-labelledby="duty-title">
+        <section aria-labelledby="duty-title" className={later.length > 0 ? "lg:row-span-2" : ""}>
           <h2 id="duty-title" className="eyebrow mb-3">
             Guard at the gate
           </h2>
           <OnDuty rows={onDuty} />
         </section>
 
-        <section aria-labelledby="amenities-title">
+        <section aria-labelledby="amenities-title" className="lg:col-span-3">
           <h2 id="amenities-title" className="eyebrow mb-3">
             Amenities
           </h2>
           {amenities.length === 0 ? (
             <p className="text-[0.9375rem] text-ink-soft">No amenity is open for booking yet.</p>
           ) : (
-            <ul className="list-card">
+            <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {amenities.map((amenity) => (
                 <li key={amenity.amenity_id}>
                   <Link
                     href={canBook ? `/book?amenity=${amenity.amenity_id}` : "/calendar"}
-                    className="row-link group justify-between"
+                    className="group flex h-full flex-col justify-between gap-6 rounded-3xl border border-line bg-surface p-5 shadow-low transition-[transform,box-shadow] duration-200 ease-settle hover:-translate-y-0.5 hover:shadow-high active:scale-[0.98]"
                   >
-                    <span className="min-w-0">
-                      <span className="block truncate text-base font-semibold">{amenity.name}</span>
-                      <span className="number block text-[0.8125rem] text-ink-soft">
-                        {formatClock(amenity.open_time)} to {formatClock(amenity.close_time)} ·{" "}
-                        {formatMoney(amenity.rate_resident)} an hour
+                    <span>
+                      <span className="display block text-2xl">{amenity.name}</span>
+                      <span className="number mt-1 block text-[0.875rem] text-ink-soft">
+                        {formatClock(amenity.open_time)} to {formatClock(amenity.close_time)}
                       </span>
                     </span>
-                    <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-brand">
-                      {canBook ? "Book" : "See"}
-                      <Icon
-                        name="chevron-right"
-                        className="size-4 transition-transform duration-200 ease-settle group-hover:translate-x-0.5"
-                      />
+                    <span className="flex items-end justify-between gap-3">
+                      <span className="number text-[0.9375rem] font-semibold">
+                        {formatMoney(amenity.rate_resident)}
+                        <span className="font-normal text-ink-soft"> an hour</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-brand-tint px-3 py-1.5 text-sm font-semibold text-brand">
+                        {canBook ? "Book" : "See"}
+                        <Icon
+                          name="chevron-right"
+                          className="size-4 transition-transform duration-200 ease-settle group-hover:translate-x-0.5"
+                        />
+                      </span>
                     </span>
                   </Link>
                 </li>
@@ -199,7 +201,6 @@ export default async function HomePage() {
             See the free hours on the calendar
           </Link>
         </section>
-        </div>
       </div>
     </>
   );

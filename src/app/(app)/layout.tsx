@@ -46,8 +46,15 @@ const roleNames: Record<Role, string> = {
 async function Frame({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const supabase = await getServerSupabase();
-  const { count } = await supabase.from("notifications").select("notification_id", { count: "exact", head: true }).is("read_at", null);
-  const unread = count ?? 0;
+  const [unreadResult, pendingResult] = await Promise.all([
+    supabase.from("notifications").select("notification_id", { count: "exact", head: true }).is("read_at", null),
+    // Requests waiting for a decision, shown beside "Requests" for an administrator.
+    user.role === "admin"
+      ? supabase.from("reservations").select("reservation_id", { count: "exact", head: true }).eq("status", "pending")
+      : null,
+  ]);
+  const unread = unreadResult.count ?? 0;
+  const pending = pendingResult?.count ?? 0;
   const waiting = user.role === "resident" && user.residency_status !== "verified";
 
   return (
@@ -55,8 +62,9 @@ async function Frame({ children }: { children: React.ReactNode }) {
       fullName={user.full_name}
       avatarColor={user.avatar_color}
       roleName={roleNames[user.role]}
-      items={[...menus[user.role], { href: "/notifications", label: "Notifications", icon: "bell", group: user.role === "admin" ? "Records" : undefined, badge: unread }]}
+      items={[...menus[user.role].map((item) => (item.href === "/admin/requests" ? { ...item, badge: pending } : item)), { href: "/notifications", label: "Notifications", icon: "bell", group: user.role === "admin" ? "Records" : undefined, badge: unread }]}
       unread={unread}
+      userId={user.user_id}
       logOut={logOut}
     >
       {waiting && (

@@ -83,35 +83,41 @@ export default async function AdminDashboardPage() {
         <h2 id="waiting-title" className="eyebrow mb-3">
           Waiting for you
         </h2>
-        <ul className="grid overflow-hidden rounded-2xl border border-line bg-surface shadow-low sm:grid-cols-3">
-          {waiting.map((item) => (
-            <li key={item.href} className="border-b border-line last:border-b-0 sm:border-r sm:border-b-0 sm:last:border-r-0">
-              <Link
-                href={item.href}
-                className="group flex h-full items-center justify-between gap-4 p-5 transition-colors duration-150 hover:bg-ground/70 sm:flex-col sm:items-start sm:gap-5 sm:p-6"
-              >
-                <span className="flex items-baseline gap-3 sm:flex-col sm:gap-2">
-                  <span
-                    className={`display number text-5xl sm:text-6xl ${item.count > 0 ? "text-ink" : "text-ink-soft/50"}`}
-                  >
-                    {item.count}
-                  </span>
-                  <span className="text-[0.9375rem] text-ink-soft">{item.label}</span>
-                </span>
-                <span
-                  className={`flex shrink-0 items-center gap-1 text-sm font-semibold ${item.count > 0 ? "text-brand" : "text-ink-soft"}`}
+        <ul className="grid gap-3 sm:grid-cols-3 sm:gap-4">
+          {waiting.map((item, index) => {
+            // The request count is the main job, so it turns dark when there is something to decide.
+            const hot = index === 0 && item.count > 0;
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className={`group flex h-full items-center justify-between gap-4 rounded-3xl border p-5 transition-[transform,box-shadow] duration-200 ease-settle hover:-translate-y-0.5 active:scale-[0.98] sm:flex-col sm:items-start sm:gap-8 sm:p-6 ${
+                    hot ? "border-transparent bg-brand text-on-brand shadow-high" : "border-line bg-surface shadow-low hover:shadow-high"
+                  }`}
                 >
-                  {item.count > 0 ? item.action : "All clear"}
-                  {item.count > 0 && (
-                    <Icon
-                      name="chevron-right"
-                      className="size-4 transition-transform duration-200 ease-settle group-hover:translate-x-0.5"
-                    />
-                  )}
-                </span>
-              </Link>
-            </li>
-          ))}
+                  <span className="flex items-baseline gap-3 sm:flex-col sm:gap-2">
+                    <span
+                      className={`display number text-5xl sm:text-6xl ${hot ? "text-lime" : item.count > 0 ? "text-ink" : "text-ink-soft/50"}`}
+                    >
+                      {item.count}
+                    </span>
+                    <span className={`text-[0.9375rem] ${hot ? "text-on-brand/80" : "text-ink-soft"}`}>{item.label}</span>
+                  </span>
+                  <span
+                    className={`flex shrink-0 items-center gap-1 text-sm font-semibold ${hot ? "text-on-brand" : item.count > 0 ? "text-brand" : "text-ink-soft"}`}
+                  >
+                    {item.count > 0 ? item.action : "All clear"}
+                    {item.count > 0 && (
+                      <Icon
+                        name="chevron-right"
+                        className="size-4 transition-transform duration-200 ease-settle group-hover:translate-x-0.5"
+                      />
+                    )}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

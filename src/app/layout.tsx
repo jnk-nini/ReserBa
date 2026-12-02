@@ -1,16 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Geist_Mono, Hanken_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono, Hanken_Grotesk } from "next/font/google";
 import ClickRipple from "@/components/click-ripple";
 import OfflineBanner from "@/components/offline-banner";
 import "./globals.css";
 
-// Titles are set in a serif; everything that is read or tapped is set in a
-// plain sans, so forms and tables stay easy to scan.
-const title = Cormorant_Garamond({
+// Titles and big numbers are set in a bold, slightly quirky grotesque;
+// everything that is read or tapped is set in a plain sans, so forms and
+// tables stay easy to scan. "latin-ext" carries the peso sign.
+const title = Bricolage_Grotesque({
   variable: "--font-title",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
+  subsets: ["latin", "latin-ext"],
 });
 
 // "latin-ext" carries the peso sign.

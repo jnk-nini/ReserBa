@@ -85,7 +85,14 @@ export function TabLink({ item, active }: { item: NavItem; active: boolean }) {
           : "font-medium text-ink-soft"
       }`}
     >
-      <Icon name={item.icon} className="size-[1.375rem]" />
+      <span className="relative">
+        <Icon name={item.icon} className="size-[1.375rem]" />
+        {!!item.badge && (
+          <span className="absolute -top-1.5 -right-2.5 min-w-4 rounded-full bg-brand px-1 text-center text-[0.625rem] leading-4 font-semibold text-on-brand">
+            {item.badge}
+          </span>
+        )}
+      </span>
       <span className="max-w-full truncate px-1">{item.short ?? item.label}</span>
     </Link>
   );

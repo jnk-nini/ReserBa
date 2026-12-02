@@ -8,12 +8,12 @@ import SiteHeader from "@/components/site-header";
 import StatusBadge from "@/components/status-badge";
 import TryATime from "@/components/try-a-time";
 
-// The first page a visitor sees. From top to bottom: the bar with the links,
-// the opening with a box to try a time, how a booking goes, what each kind of
-// user gets, the rules the system keeps, common questions, and the last
-// invitation to sign up. The page is laid out like a printed notice: large
-// serif lines, hairline rules instead of boxes, and the real product on show
-// instead of decoration. Everything shown here is sample data.
+// The first page a visitor sees, laid out for a phone first. From top to
+// bottom: the bar with the links; a dark "stage" with the promise, one main
+// button, and a working box to try a time (the product itself is the picture);
+// how a booking goes as three tiles; what each kind of user gets; the rules the
+// system keeps as a grid of tiles; common questions; the last invitation.
+// Everything shown here is sample data.
 
 const sections = [
   { href: "#how", label: "How it works" },
@@ -99,12 +99,6 @@ const steps: Array<{ title: string; text: string }> = [
   },
 ];
 
-const promises: Array<{ label: string; line: string }> = [
-  { label: "Every request", line: "Approved by your own HOA" },
-  { label: "The same hour, twice", line: "Refused by the system" },
-  { label: "At the gate", line: "One reference number" },
-];
-
 function CalendarDrawing() {
   return (
     <div className="flex flex-col gap-4">
@@ -175,6 +169,30 @@ function SlipDrawing() {
 
 const drawings = [CalendarDrawing, RequestDrawing, SlipDrawing];
 
+// One tile of a bento grid. `tone` picks the surface: plain, evergreen, or lime.
+function Tile({
+  tone = "plain",
+  className = "",
+  children,
+}: {
+  tone?: "plain" | "dark" | "lime";
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const tones = {
+    plain: "border-line bg-surface shadow-low",
+    dark: "border-transparent bg-brand text-on-brand",
+    lime: "border-transparent bg-lime text-brand",
+  };
+  return (
+    <div
+      className={`rounded-3xl border p-5 transition-[transform,box-shadow] duration-300 ease-settle hover:-translate-y-0.5 sm:p-7 ${tones[tone]} ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
 export default function Home() {
   return (
     <Motion>
@@ -188,141 +206,146 @@ export default function Home() {
       <SiteHeader sections={sections} />
 
       <main id="main" className="flex-1">
-        {/* The opening: what it is, two buttons, and a working box to try a time. */}
-        <section className="mx-auto w-full max-w-6xl px-4 pt-28 sm:px-6 sm:pt-36">
-          <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)] lg:gap-16">
+        {/* The stage. The answer to "what is this?" is the loudest thing; the
+            lime button is the only bright thing, so it is the next place the
+            eye goes; the working box below it proves the claim. */}
+        <section className="mx-auto w-full max-w-6xl px-3 pt-20 sm:px-6 sm:pt-24">
+          <div className="grid gap-8 rounded-3xl bg-brand p-5 text-on-brand sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] lg:items-center lg:gap-14 lg:p-14">
             <div>
-              <p className="eyebrow flex animate-fade-up items-center gap-3">
-                <span className="h-px w-8 origin-left animate-[grow_0.8s_var(--ease-settle)_0.2s_both] bg-brass" aria-hidden="true" />
+              <p className="inline-flex animate-fade-up items-center gap-2 rounded-full bg-on-brand/10 px-3 py-1 text-[0.8125rem] font-semibold">
+                <span className="size-1.5 rounded-full bg-lime" aria-hidden="true" />
                 For homeowners associations
               </p>
-              <h1 className="display mt-6 animate-fade-up [animation-delay:80ms] text-[2.875rem] sm:text-[4rem] lg:text-[4.25rem] xl:text-[4.75rem]">
-                Reserve the clubhouse, <em className="text-brand">without the back-and-forth.</em>
+              <h1 className="display mt-5 animate-fade-up text-[2.5rem] [animation-delay:80ms] sm:text-6xl lg:text-[3.75rem]">
+                Reserve the clubhouse, <em className="text-lime">without the back-and-forth.</em>
               </h1>
-              <p className="mt-6 max-w-[33rem] animate-fade-up text-lg text-ink-soft [animation-delay:160ms]">
-                ReserBa shows your subdivision&rsquo;s free hours, takes your request from your phone, and gives you
-                a reference number for the gate. Two bookings for the same time are refused, so no one is double
-                booked.
+              <p className="mt-5 max-w-[33rem] animate-fade-up text-base text-on-brand/75 [animation-delay:160ms] sm:text-lg">
+                See your subdivision&rsquo;s free hours, send a request from your phone, and show a reference
+                number at the gate. Two bookings for the same time are refused, so no one is double booked.
               </p>
-              <div className="mt-9 flex animate-fade-up flex-wrap items-center gap-x-6 gap-y-4 [animation-delay:240ms]">
-                <Link href="/signup" className="btn btn-primary btn-large">
+              <div className="mt-7 flex animate-fade-up flex-col gap-4 [animation-delay:240ms] sm:flex-row sm:items-center sm:gap-6">
+                <Link href="/signup" className="btn btn-large bg-lime text-brand hover:bg-lime/90">
                   Create a resident account
                   <Icon name="arrow" />
                 </Link>
-                <Link href="/login" className="link text-base">
+                <Link
+                  href="/login"
+                  className="text-center text-base font-medium text-on-brand/85 underline decoration-on-brand/30 underline-offset-4 hover:decoration-on-brand sm:text-left"
+                >
                   I already have an account
                 </Link>
               </div>
             </div>
 
-            <div className="animate-fade-up [animation-delay:320ms]">
+            <div className="animate-fade-up text-ink [animation-delay:320ms]">
               <TryATime />
             </div>
           </div>
-
-          <dl className="mt-16 grid border-y border-line-strong sm:grid-cols-3 lg:mt-24">
-            {promises.map((promise, index) => (
-              <Reveal
-                key={promise.label}
-                delay={index * 0.1}
-                className="border-b border-line py-5 last:border-b-0 sm:border-r sm:border-b-0 sm:px-6 sm:py-7 sm:first:pl-0 sm:last:border-r-0"
-              >
-                <dt className="eyebrow">{promise.label}</dt>
-                <dd className="display mt-2 text-2xl sm:text-[1.75rem]">{promise.line}</dd>
-              </Reveal>
-            ))}
-          </dl>
         </section>
 
-        <section id="how" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-32">
-          <div className="grid gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-            <Reveal>
-              <h2 className="display text-4xl sm:text-5xl">From a free hour to the gate, in three steps.</h2>
-            </Reveal>
-            <Reveal delay={0.1}>
-              <p className="max-w-[34rem] text-lg text-ink-soft lg:pt-3">
-                The HOA still decides every request. ReserBa keeps the schedule, the fees, and the record in order
-                while it does.
-              </p>
-            </Reveal>
-          </div>
+        {/* How it goes: three tiles. The last one is the payoff (the slip at
+            the gate), so it is the dark one and spans the full width. */}
+        <section id="how" className="mx-auto w-full max-w-6xl px-3 py-16 sm:px-6 lg:py-28">
+          <Reveal>
+            <h2 className="display max-w-3xl text-[2rem] sm:text-5xl">From a free hour to the gate, in three steps.</h2>
+            <p className="mt-4 max-w-[34rem] text-base text-ink-soft sm:text-lg">
+              The HOA still decides every request. ReserBa keeps the schedule, the fees, and the record in order
+              while it does.
+            </p>
+          </Reveal>
 
-          <ol className="mt-12 border-t border-line-strong lg:mt-16">
-            {steps.map((step, index) => {
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-12">
+            {[0, 1].map((index) => {
               const Drawing = drawings[index];
               return (
-                <Reveal
-                  as="li"
-                  key={step.title}
-                  className="group grid gap-x-10 gap-y-6 border-b border-line py-8 sm:py-10 md:grid-cols-[4rem_minmax(0,1fr)_minmax(0,24rem)] md:items-center lg:gap-x-16"
-                >
-                  <span className="display text-5xl text-brass transition-transform duration-300 ease-settle group-hover:translate-x-1 sm:text-6xl" aria-hidden="true">
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="display text-[1.75rem] sm:text-[2rem]">{step.title}</h3>
-                    <p className="mt-2 max-w-md text-ink-soft">{step.text}</p>
-                  </div>
-                  <div className="rounded-2xl border border-line bg-surface p-5 shadow-low transition-[transform,box-shadow] duration-300 ease-settle group-hover:-translate-y-0.5 group-hover:shadow-high sm:p-6" aria-hidden="true">
-                    <Drawing />
-                  </div>
+                <Reveal key={steps[index].title} delay={index * 0.08}>
+                  <Tile className="h-full">
+                    <span className="display text-4xl text-brass" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <h3 className="display mt-3 text-2xl sm:text-[1.75rem]">{steps[index].title}</h3>
+                    <p className="mt-2 text-ink-soft">{steps[index].text}</p>
+                    <div className="mt-6 rounded-2xl bg-ground p-4 sm:p-5" aria-hidden="true">
+                      <Drawing />
+                    </div>
+                  </Tile>
                 </Reveal>
               );
             })}
-          </ol>
+            <Reveal delay={0.16} className="sm:col-span-2">
+              <Tile tone="dark" className="grid gap-6 sm:gap-8 md:grid-cols-2 md:items-center">
+                <div>
+                  <span className="display text-4xl text-lime" aria-hidden="true">
+                    3
+                  </span>
+                  <h3 className="display mt-3 text-2xl sm:text-[1.75rem]">{steps[2].title}</h3>
+                  <p className="mt-2 max-w-md text-on-brand/75">{steps[2].text}</p>
+                </div>
+                <div className="rounded-2xl bg-surface p-4 text-ink sm:p-5" aria-hidden="true">
+                  <SlipDrawing />
+                </div>
+              </Tile>
+            </Reveal>
+          </div>
         </section>
 
         <section id="roles" className="border-y border-line bg-surface">
-          <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-32">
+          <div className="mx-auto w-full max-w-6xl px-3 py-16 sm:px-6 lg:py-28">
             <Reveal>
-              <h2 className="display max-w-2xl text-4xl sm:text-5xl">One schedule, three kinds of users.</h2>
-              <p className="mt-5 max-w-[34rem] text-lg text-ink-soft">
+              <h2 className="display max-w-2xl text-[2rem] sm:text-5xl">One schedule, three kinds of users.</h2>
+              <p className="mt-4 max-w-[34rem] text-base text-ink-soft sm:text-lg">
                 Each person signs in to the screens made for their part of the work, and to nothing else.
               </p>
             </Reveal>
-            <Reveal delay={0.1} className="mt-10">
+            <Reveal delay={0.1} className="mt-8 lg:mt-10">
               <RoleShowcase />
             </Reveal>
           </div>
         </section>
 
-        <section id="rules" className="bg-brand text-on-brand">
-          <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 lg:py-32">
-            <p className="flex items-center gap-3 text-[0.6875rem] font-semibold tracking-[0.14em] text-brass-soft uppercase">
-              <span className="h-px w-8 bg-brass-soft" aria-hidden="true" />
-              House rules
-            </p>
-            <h2 className="display mt-6 max-w-3xl text-4xl sm:text-5xl">
-              The rules are kept by the system, <em>not by memory.</em>
+        {/* The rules, as tiles. The first is the headline rule, so it is the
+            big lime one; the others are small and equal. */}
+        <section id="rules" className="mx-auto w-full max-w-6xl px-3 py-16 sm:px-6 lg:py-28">
+          <Reveal>
+            <h2 className="display max-w-3xl text-[2rem] sm:text-5xl">
+              The rules are kept by the system, <em className="text-brand">not by memory.</em>
             </h2>
-            <p className="mt-5 max-w-[34rem] text-lg text-on-brand/75">
+            <p className="mt-4 max-w-[34rem] text-base text-ink-soft sm:text-lg">
               A busy officer can miss an overlap in a notebook or a group chat. These checks run on every request,
               every time.
             </p>
+          </Reveal>
 
-            <ol className="mt-12 grid border-t border-on-brand/20 md:grid-cols-2 md:gap-x-16 lg:mt-16">
-              {rules.map((rule, index) => (
-                <Reveal as="li" key={rule.title} delay={(index % 2) * 0.08} className="flex gap-5 border-b border-on-brand/20 py-6 sm:py-7">
-                  <span className="number pt-1.5 text-[0.8125rem] font-semibold text-brass-soft" aria-hidden="true">
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:mt-12 lg:grid-cols-4">
+            {rules.map((rule, index) => (
+              <Reveal
+                key={rule.title}
+                delay={(index % 2) * 0.08}
+                className={index === 0 ? "sm:col-span-2 lg:row-span-2" : index === rules.length - 1 ? "sm:col-span-2 lg:col-span-4" : ""}
+              >
+                <Tile tone={index === 0 ? "lime" : index === 3 ? "dark" : "plain"} className="h-full">
+                  <span className={`number text-[0.8125rem] font-semibold ${index === 0 ? "text-brand/70" : index === 3 ? "text-lime" : "text-brass"}`} aria-hidden="true">
                     {String(index + 1).padStart(2, "0")}
                   </span>
-                  <div>
-                    <h3 className="display text-2xl sm:text-[1.75rem]">{rule.title}</h3>
-                    <p className="mt-2 text-on-brand/75">{rule.text}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </ol>
+                  <h3 className={`display mt-3 ${index === 0 ? "text-3xl sm:text-4xl lg:mt-24" : "text-xl sm:text-2xl"}`}>
+                    {rule.title}
+                  </h3>
+                  <p className={`mt-2 ${index === 0 ? "max-w-sm text-brand/80" : index === 3 ? "text-on-brand/75" : "text-ink-soft"}`}>
+                    {rule.text}
+                  </p>
+                </Tile>
+              </Reveal>
+            ))}
           </div>
         </section>
 
         <section
           id="questions"
-          className="mx-auto grid w-full max-w-6xl gap-x-16 gap-y-8 px-4 py-20 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:py-32"
+          className="mx-auto grid w-full max-w-6xl gap-x-16 gap-y-8 px-4 pb-16 sm:px-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:pb-28"
         >
           <Reveal>
-            <h2 className="display text-4xl sm:text-5xl">Questions residents ask first.</h2>
-            <p className="mt-5 text-lg text-ink-soft">
+            <h2 className="display text-[2rem] sm:text-5xl">Questions residents ask first.</h2>
+            <p className="mt-4 text-base text-ink-soft sm:text-lg">
               Something else? Ask your HOA office. They run ReserBa for your subdivision.
             </p>
           </Reveal>
@@ -331,20 +354,20 @@ export default function Home() {
           </Reveal>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-4 pb-20 sm:px-6 lg:pb-32">
-          <Reveal className="grid items-end gap-8 border-t border-line-strong pt-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:pt-16">
+        <section className="mx-auto w-full max-w-6xl px-3 pb-16 sm:px-6 lg:pb-28">
+          <Reveal className="grid items-end gap-8 rounded-3xl bg-brand p-6 text-on-brand sm:p-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:p-14">
             <div>
-              <h2 className="display max-w-3xl text-4xl sm:text-6xl">Your next booking starts with a free hour.</h2>
-              <p className="mt-5 max-w-[34rem] text-lg text-ink-soft">
+              <h2 className="display max-w-3xl text-[2rem] sm:text-5xl">Your next booking starts with a free hour.</h2>
+              <p className="mt-4 max-w-[34rem] text-base text-on-brand/75 sm:text-lg">
                 Create your account, upload your proof of residency, and book once the HOA verifies it.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <Link href="/signup" className="btn btn-primary btn-large">
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Link href="/signup" className="btn btn-large bg-lime text-brand hover:bg-lime/90">
                 Create a resident account
                 <Icon name="arrow" />
               </Link>
-              <Link href="/login" className="btn btn-quiet btn-large">
+              <Link href="/login" className="btn btn-large border border-on-brand/30 text-on-brand hover:bg-on-brand/10">
                 Log in
               </Link>
             </div>

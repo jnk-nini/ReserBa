@@ -3,6 +3,7 @@ import AccountMenu from "./account-menu";
 import Icon from "./icon";
 import Logo from "./logo";
 import MobileTabs from "./mobile-tabs";
+import NotificationToast from "./notification-toast";
 import { avatarStyle } from "@/lib/avatar";
 import { SideLinks, type NavItem } from "./nav-links";
 
@@ -18,6 +19,7 @@ type Props = {
   items: NavItem[];
   logOut: () => Promise<void>;
   unread: number;
+  userId: string;
   children: React.ReactNode;
 };
 
@@ -52,7 +54,7 @@ export function Avatar({
   );
 }
 
-export default function AppShell({ fullName, avatarColor, roleName, items, logOut, unread, children }: Props) {
+export default function AppShell({ fullName, avatarColor, roleName, items, logOut, unread, userId, children }: Props) {
   const letters = initials(fullName);
 
   return (
@@ -135,6 +137,7 @@ export default function AppShell({ fullName, avatarColor, roleName, items, logOu
       </main>
 
       <MobileTabs items={items} />
+      <NotificationToast userId={userId} />
     </div>
   );
 }
