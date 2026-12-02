@@ -20,7 +20,7 @@ export default function ResetPasswordPage() {
           <span className="hint">At least 8 characters.</span>
         </label>
         <label className="label">
-          Type it again
+          Confirm password
           <PasswordInput name="confirm_password" required autoComplete="new-password" />
         </label>
       </ActionForm>

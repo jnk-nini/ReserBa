@@ -706,6 +706,69 @@ begin
 end;
 $$;
 
+------------------------------------------------------------------------
+-- Delete my account (X01 to X08)
+------------------------------------------------------------------------
+do $$
+declare
+  i record;
+  v_new constant uuid := '00000000-0000-4000-a000-000000000030';
+  v_text text;
+  v_count bigint;
+begin
+  select * into i from ids;
+  insert into auth.users (id, email, raw_user_meta_data) values
+    (v_new, 'delete.me@reserba.test', '{"full_name": "Delia Delete", "consent": "true", "username": "delme", "contact_no": "0917", "address": "B9 L9"}');
+  update public.users set residency_status = 'verified', resident_type = 'homeowner' where user_id = v_new;
+  insert into auth.sessions (user_id) values (v_new);
+  insert into auth.identities (user_id, identity_data) values (v_new, '{"email": "delete.me@reserba.test"}');
+  perform pg_temp.attempt(v_new, pg_temp.booking(i.court, pg_temp.at('08:00', 40), pg_temp.at('09:00', 40), v_new), true);
+
+  perform pg_temp.record('X01', 'An administrator cannot delete their account here', 'rejected: An administrator account',
+    pg_temp.attempt(i.admin, 'select public.delete_my_account()'));
+  perform pg_temp.record('X02', 'An approved upcoming reservation blocks deletion', 'rejected: You have an approved reservation',
+    pg_temp.attempt(i.ana, 'select public.delete_my_account()'));
+  perform pg_temp.record('X03', 'A resident deletes their account', 'accepted',
+    pg_temp.attempt(v_new, 'select public.delete_my_account()', true));
+  select concat_ws('|', full_name, coalesce(username, 'null'), coalesce(contact_no, 'null'), coalesce(address, 'null'),
+                   (email like 'deleted-%@deleted.invalid')::text) into v_text from public.users where user_id = v_new;
+  perform pg_temp.record('X04', 'Personal details are removed from the user row', 'Deleted user|null|null|null|true', v_text);
+  select concat_ws('|', (email like 'deleted-%@deleted.invalid')::text, (banned_until > now() + interval '50 years')::text,
+                   (select count(*) from auth.sessions where user_id = v_new)::text,
+                   (select count(*) from auth.identities where user_id = v_new)::text,
+                   coalesce(encrypted_password, 'null')) into v_text from auth.users where id = v_new;
+  perform pg_temp.record('X05', 'The login is emptied, banned, and has no sessions or identities', 'true|true|0|0|', v_text);
+  select status into v_text from public.reservations where user_id = v_new;
+  perform pg_temp.record('X06', 'Their waiting request is cancelled and the row is kept', 'cancelled', coalesce(v_text, 'none'));
+  select count(*) into v_count from public.audit_logs where action = 'delete_account' and record_id = v_new::text;
+  perform pg_temp.record('X07', 'The deletion is in the audit log', '1', v_count::text);
+  perform pg_temp.record('X08', 'The username can be used again', 'true', public.username_available('delme')::text);
+end;
+$$;
+
+------------------------------------------------------------------------
+-- Choosing a username once (U10 to U14)
+------------------------------------------------------------------------
+do $$
+declare
+  i record;
+  v_text text;
+begin
+  select * into i from ids;
+  -- i.newbie signed up with no username (like an account from before usernames).
+  select coalesce(username, 'none') into v_text from public.users where user_id = i.newbie;
+  perform pg_temp.record('U10', 'An older account has no username', 'none', v_text);
+  perform pg_temp.record('U11', 'A person with no username cannot take a reserved one', 'rejected: That username is reserved',
+    pg_temp.attempt(i.newbie, format('update public.users set username = ''admin'' where user_id = %L', i.newbie)));
+  perform pg_temp.record('U12', 'A person with no username cannot take one that is taken', 'rejected',
+    pg_temp.attempt(i.newbie, format('update public.users set username = ''ben'' where user_id = %L', i.newbie)));
+  perform pg_temp.record('U13', 'A person with no username chooses one', 'accepted',
+    pg_temp.attempt(i.newbie, format('update public.users set username = ''newbie.pat'' where user_id = %L', i.newbie), true));
+  perform pg_temp.record('U14', 'Once set, the person cannot change it again', 'rejected: Only an administrator can change a username',
+    pg_temp.attempt(i.newbie, format('update public.users set username = ''newbie.two'' where user_id = %L', i.newbie)));
+end;
+$$;
+
 select test_id, scenario, expected, actual, case when pass then 'PASS' else 'FAIL' end as result
 from test_results
 order by

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ActionForm from "@/components/action-form";
 import AvatarPicker from "@/components/avatar-picker";
 import PageHeader from "@/components/page-header";
@@ -9,7 +10,7 @@ import { requireUser } from "@/lib/auth";
 import { isPlaceholderEmail } from "@/lib/username";
 import { proofLink } from "@/lib/links";
 import { setNewPassword } from "@/app/auth-actions";
-import { saveProfile } from "./actions";
+import { deleteMyAccount, saveProfile } from "./actions";
 
 export const metadata: Metadata = {
   title: "Settings | ReserBa",
@@ -84,6 +85,24 @@ export default async function AccountPage() {
                 className="input"
               />
             </label>
+            {!user.username && (
+              <label className="label">
+                Username
+                <input
+                  name="username"
+                  minLength={3}
+                  maxLength={20}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  className="input"
+                />
+                <span className="hint">
+                  To log in with instead of your email. 3 to 20 letters, numbers, dots, or underscores. You can
+                  choose it once; after that only an administrator can change it. Your email still works.
+                </span>
+              </label>
+            )}
             {isResident && (
               <label className="label">
                 Home address in the subdivision
@@ -108,10 +127,45 @@ export default async function AccountPage() {
               <span className="hint">At least 8 characters.</span>
             </label>
             <label className="label">
-              Type it again
+              Confirm password
               <PasswordInput name="confirm_password" required minLength={8} autoComplete="new-password" />
             </label>
           </ActionForm>
+        </section>
+
+        <section className="panel flex flex-col gap-4 lg:col-span-2">
+          <h2 className="text-base font-semibold">Delete my account</h2>
+          {user.role === "admin" ? (
+            <p className="text-base text-ink-soft">
+              An administrator account cannot be deleted here, so the HOA is never left without one. Ask another
+              administrator to change your role first.
+            </p>
+          ) : (
+            <>
+              <p className="text-base text-ink-soft">
+                This removes your name, email, username, contact number, address, proof of residency, uploaded
+                files, and your login. You cannot undo it. Your bookings and payments stay in the HOA&apos;s
+                records, shown as &quot;Deleted user&quot;. You cannot delete the account while you have an
+                approved reservation that has not happened yet. See the{" "}
+                <Link href="/privacy" className="link">
+                  privacy notice
+                </Link>
+                .
+              </p>
+              <ActionForm
+                action={deleteMyAccount}
+                submitLabel="Delete my account"
+                pendingLabel="Deleting..."
+                buttonClass="btn btn-danger self-start"
+                confirmMessage="Delete your account for good? Your details and files are removed and you are logged out."
+              >
+                <label className="label max-w-xs">
+                  Type DELETE to confirm
+                  <input name="confirm" required autoComplete="off" autoCapitalize="characters" className="input" />
+                </label>
+              </ActionForm>
+            </>
+          )}
         </section>
       </div>
     </>

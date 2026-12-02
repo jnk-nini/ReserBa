@@ -54,7 +54,13 @@ export default function PrivacyPage() {
       <h2>Your rights</h2>
       <ul>
         <li>See and fix your name, contact number, and address on the Account page.</li>
-        <li>Ask the HOA administrator for a copy of your information, or to delete your account and your proofs.</li>
+        <li>
+          Delete your account yourself on the Settings page. Your name, email, username, contact number, address,
+          proof of residency, uploaded files, and login are removed. Bookings, payments, and the audit log stay for
+          the HOA&apos;s accounts, without your name. You cannot delete while you have an approved reservation that
+          has not happened yet.
+        </li>
+        <li>Ask the HOA administrator for a copy of your information.</li>
         <li>Withdraw your consent. We will then close your account.</li>
         <li>Complain to the National Privacy Commission (privacy.gov.ph) if you think your rights were not respected.</li>
       </ul>

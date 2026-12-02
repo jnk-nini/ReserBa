@@ -68,6 +68,14 @@ async function Frame({ children }: { children: React.ReactNode }) {
           </Link>
         </p>
       )}
+      {!user.username && (
+        <p className="notice notice-info no-print mb-6">
+          You can now log in with a username.{" "}
+          <Link href="/account" className="font-semibold underline underline-offset-4">
+            Choose yours in Settings.
+          </Link>
+        </p>
+      )}
       {children}
     </AppShell>
   );

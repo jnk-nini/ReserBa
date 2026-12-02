@@ -26,7 +26,9 @@ export async function requestPasswordReset(_state: FormState, formData: FormData
   if (!who) {
     return { error: "Type your username or the email you signed up with." };
   }
-  const origin = (await headers()).get("origin") ?? "";
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host");
+  const origin = requestHeaders.get("origin") ?? (host ? `https://${host}` : "");
   const supabase = await getServerSupabase();
   let email: string | null = who;
   if (!who.includes("@")) {

@@ -47,7 +47,7 @@ Every click felt slow because the pages ran in Vercel's default region (United S
 
 ## How it was checked (Nov 15)
 
-- `supabase/tests/database_rules_test.sql`: 116 checks pass (the 30 conflict cases, fee checks, role access checks, down payment, hold expiry, username, password reset, account lock, and guard duty checks).
+- `supabase/tests/database_rules_test.sql`: 129 checks pass (the 30 conflict cases, fee checks, role access checks, down payment, hold expiry, username, password reset, account lock, and guard duty, and delete-my-account checks).
 - `supabase/tests/simultaneous_test.sh`: T23 and T30 pass with two real connections.
 - Full flow in a browser against the Supabase project: sign in as each role, upload proof of residency, verify a resident, book with equipment, see the conflict message, upload proof of payment, record it, approve, open the slip, block a date, encode a walk-in, add an expense, export both reports to PDF and Excel, read the audit log, check a reference number as guard.
 - `npm run lint` and `npm run build` finish without errors.
@@ -62,6 +62,13 @@ Three amenities (Clubhouse, Basketball Court, Swimming Pool), three equipment it
 - **Guard duty:** a guard checks in and out on the Guard screen. The administrator dashboard and the resident home screen show who is on duty and since when. A shift left open for 16 hours stops counting.
 - **Settings page** (was Account): profile, avatar colour, and change password for every role. Residents also see their residency status.
 - **Limits:** a locked person's open access token can work for up to an hour in direct calls to the API (the app itself signs them out at once). Only guards check in; administrators do not.
+
+## Delete my account and password reset (Dec 3, migration 18)
+
+- Settings has "Delete my account" for residents and guards (type DELETE). See `docs/security-checklist.md`.
+- The Settings and reset-password forms say "Confirm password".
+- **Older accounts have no username.** They keep logging in with their email. Settings shows a "Username" box for them, and a banner reminds them. A person can choose a username once (migration 19); after that only an administrator can change it. Reserved names and names already taken are refused.
+- **Password reset by email needs two Supabase settings** (Authentication, URL Configuration): Site URL `https://reserba-booking.vercel.app`, and Redirect URLs containing `https://reserba-booking.vercel.app/**`. If they are not set, the email link goes to `localhost:3000` and fails. Request a new email after changing them; open the link in the same browser.
 
 ## Known gaps and decisions still open
 

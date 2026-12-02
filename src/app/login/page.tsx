@@ -18,6 +18,9 @@ async function LinkNotice({ searchParams }: { searchParams: PageProps<"/login">[
       </p>
     );
   }
+  if (notice === "deleted") {
+    return <p className="notice notice-ok">Your account and personal details were deleted.</p>;
+  }
   if (notice !== "link") return null;
   return (
     <p className="notice notice-info">
