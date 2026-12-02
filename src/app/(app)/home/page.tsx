@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Icon from "@/components/icon";
+import OnDuty, { type OnDutyRow } from "@/components/on-duty";
 import ReservationRow from "@/components/reservation-row";
 import StatusBadge from "@/components/status-badge";
 import { homePathFor, requireUser } from "@/lib/auth";
@@ -33,7 +34,7 @@ export default async function HomePage() {
   }
 
   const supabase = await getServerSupabase();
-  const [reservationResult, amenityResult] = await Promise.all([
+  const [reservationResult, amenityResult, dutyResult] = await Promise.all([
     supabase
       .from("reservations")
       .select("*, amenities(name), payments(status)")
@@ -43,7 +44,9 @@ export default async function HomePage() {
       .order("start_at")
       .limit(4),
     supabase.from("amenities").select("*").eq("is_active", true).order("name"),
+    supabase.from("guard_on_duty").select("full_name, avatar_color, checked_in_at").order("checked_in_at"),
   ]);
+  const onDuty = (dutyResult.data ?? []) as OnDutyRow[];
   const upcoming = (reservationResult.data ?? []) as unknown as Row[];
   const amenities = (amenityResult.data ?? []) as Amenity[];
   const next = upcoming[0];
@@ -147,6 +150,14 @@ export default async function HomePage() {
           )}
         </div>
 
+        <div className="flex flex-col gap-8">
+        <section aria-labelledby="duty-title">
+          <h2 id="duty-title" className="eyebrow mb-3">
+            Guard at the gate
+          </h2>
+          <OnDuty rows={onDuty} />
+        </section>
+
         <section aria-labelledby="amenities-title">
           <h2 id="amenities-title" className="eyebrow mb-3">
             Amenities
@@ -188,6 +199,7 @@ export default async function HomePage() {
             See the free hours on the calendar
           </Link>
         </section>
+        </div>
       </div>
     </>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ActionForm from "@/components/action-form";
+import AvatarPicker from "@/components/avatar-picker";
 import PageHeader from "@/components/page-header";
 import PasswordInput from "@/components/password-input";
 import ProofUpload from "@/components/proof-upload";
@@ -11,7 +12,7 @@ import { setNewPassword } from "@/app/auth-actions";
 import { saveProfile } from "./actions";
 
 export const metadata: Metadata = {
-  title: "Account | ReserBa",
+  title: "Settings | ReserBa",
 };
 
 export default async function AccountPage() {
@@ -21,7 +22,7 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader
-        title="Account"
+        title="Settings"
         description={[user.username && `Username: ${user.username}`, !isPlaceholderEmail(user.email) && user.email].filter(Boolean).join(" · ")}
       />
 
@@ -67,8 +68,8 @@ export default async function AccountPage() {
         )}
 
         <section className="panel">
-          <h2 className="mb-4 text-base font-semibold">Your details</h2>
-          <ActionForm action={saveProfile} submitLabel="Save details">
+          <h2 className="mb-4 text-base font-semibold">Profile</h2>
+          <ActionForm action={saveProfile} submitLabel="Save profile">
             <label className="label">
               Full name
               <input name="full_name" required defaultValue={user.full_name} autoComplete="name" className="input" />
@@ -83,15 +84,18 @@ export default async function AccountPage() {
                 className="input"
               />
             </label>
-            <label className="label">
-              Home address in the subdivision
-              <input
-                name="address"
-                defaultValue={user.address ?? ""}
-                autoComplete="street-address"
-                className="input"
-              />
-            </label>
+            {isResident && (
+              <label className="label">
+                Home address in the subdivision
+                <input
+                  name="address"
+                  defaultValue={user.address ?? ""}
+                  autoComplete="street-address"
+                  className="input"
+                />
+              </label>
+            )}
+            <AvatarPicker current={user.avatar_color} />
           </ActionForm>
         </section>
 

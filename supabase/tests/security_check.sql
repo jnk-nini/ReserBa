@@ -44,7 +44,8 @@ where n.nspname = 'public'
     'reservations_before_save', 'users_protect_columns', 'write_audit_log',
     'audit_logs_block_changes', 'base_rental_fee', 'ledger_entries_guard', 'request_reservation',
     'reservations_awaiting_downpayment', 'expire_stale_holds', 'expire_stale_holds_before_insert',
-    'username_is_reserved', 'username_available', 'login_email')
+    'username_is_reserved', 'username_available', 'login_email',
+    'admin_reset_password', 'admin_set_locked', 'guard_check_in', 'guard_check_out')
 
 union all
 -- 5. Proof buckets are private, with a size and file-type limit.

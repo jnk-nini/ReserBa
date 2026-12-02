@@ -11,7 +11,7 @@ import { getServerSupabase } from "@/lib/supabase-server";
 import { formatDate } from "@/lib/time";
 import type { UserRow } from "@/lib/types";
 import { isPlaceholderEmail } from "@/lib/username";
-import { changeRole, reviewResident } from "./actions";
+import { changeRole, resetPassword, reviewResident, setLocked } from "./actions";
 
 export const metadata: Metadata = {
   title: "People | ReserBa",
@@ -55,7 +55,7 @@ export default async function ResidentsPage({ searchParams }: PageProps<"/admin/
           {people.map((person) => (
             <li key={person.user_id} className="panel flex flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
-                <Avatar name={person.full_name} className="size-11" />
+                <Avatar name={person.full_name} color={person.avatar_color} className="size-11" />
                 <div className="min-w-0 flex-1">
                   <h2 className="text-base font-semibold">{person.full_name}</h2>
                   <p className="truncate text-[0.9375rem] text-ink-soft">
@@ -66,7 +66,9 @@ export default async function ResidentsPage({ searchParams }: PageProps<"/admin/
                   <p className="text-[0.9375rem] text-ink-soft">{person.address ?? "No address given"}</p>
                   <p className="text-[0.8125rem] text-ink-soft">Signed up {formatDate(person.created_at)}</p>
                 </div>
-                {person.role === "resident" ? (
+                {person.is_locked ? (
+                  <span className="badge bg-refused-tint text-refused">Locked</span>
+                ) : person.role === "resident" ? (
                   <StatusBadge status={person.residency_status} />
                 ) : (
                   <span className="badge bg-brand-tint text-brand">
@@ -121,6 +123,43 @@ export default async function ResidentsPage({ searchParams }: PageProps<"/admin/
                       </label>
                     </ActionForm>
                   )}
+                </div>
+              )}
+
+              {person.user_id !== me.user_id && person.role !== "admin" && (
+                <div className="grid gap-4 border-t border-line pt-3 sm:grid-cols-2">
+                  <details className="text-base">
+                    <summary className="cursor-pointer font-semibold">Reset password</summary>
+                    <ActionForm
+                      action={resetPassword}
+                      submitLabel="Set the password"
+                      pendingLabel="Saving..."
+                      buttonClass="btn btn-quiet btn-small self-start"
+                      className="mt-3 flex flex-col gap-3"
+                      confirmMessage="Set a new password? The person is signed out everywhere and must use the new one."
+                    >
+                      <input type="hidden" name="user_id" value={person.user_id} />
+                      <label className="label max-w-xs">
+                        Temporary password
+                        <input name="password" required minLength={8} autoComplete="off" className="input" />
+                        <span className="hint">At least 8 characters. Tell the person. They can change it on the Settings page.</span>
+                      </label>
+                    </ActionForm>
+                  </details>
+                  <ActionForm
+                    action={setLocked}
+                    submitLabel={person.is_locked ? "Unlock this account" : "Lock this account"}
+                    pendingLabel="Saving..."
+                    buttonClass={person.is_locked ? "btn btn-quiet btn-small self-start" : "btn btn-danger btn-small self-start"}
+                    confirmMessage={
+                      person.is_locked
+                        ? "Unlock this account? The person can log in again."
+                        : "Lock this account? The person is signed out now and cannot log in until you unlock it."
+                    }
+                  >
+                    <input type="hidden" name="user_id" value={person.user_id} />
+                    <input type="hidden" name="locked" value={person.is_locked ? "false" : "true"} />
+                  </ActionForm>
                 </div>
               )}
 

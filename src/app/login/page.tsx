@@ -11,6 +11,13 @@ export const metadata: Metadata = {
 // Shown when an email link could not log the person in by itself.
 async function LinkNotice({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
   const { notice } = await searchParams;
+  if (notice === "locked") {
+    return (
+      <p className="notice notice-error">
+        This account is locked. Please ask the HOA administrator.
+      </p>
+    );
+  }
   if (notice !== "link") return null;
   return (
     <p className="notice notice-info">

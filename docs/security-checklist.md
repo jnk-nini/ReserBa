@@ -20,7 +20,7 @@ checking machine. For the live database, run `supabase/tests/security_check.sql`
 | 8 | Delete unused packages | ✅ 🔧 | Removed `temporal-polyfill` (not used). `npm audit`: no high-severity problems; 9 moderate ones, in lint tools (not shipped) and in `uuid` code that ExcelJS does not call. Next.js 16.4.5 has the Nov 3, 2026 security fixes. |
 | 9 | Scan git history for leaked keys | ✅ | All 73 commits on all branches scanned for Supabase keys, JWTs, database URLs with passwords, private keys, GitHub/AWS/OpenAI tokens. Only match: the `postgres:password@localhost` example in a test comment. No `.env` file was ever committed. (A pattern scan with git, not the gitleaks tool.) |
 | 10 | Keep API keys on the server only | ✅ | No secret or service_role key exists anywhere in the code. Only the public anon key is used, which is meant to be public; the database rules protect the data. Supabase plans to retire the old anon keys by the end of 2026: switch to the new publishable key (`sb_publishable_…`) in Vercel soon. |
-| 11 | Database access rules (RLS) | ✅ | RLS is on for all 9 tables. Logged-out visitors have no table access. Residents see only their own rows; guards cannot change anything; only admins write amenities, equipment, blocked dates, payments, ledger. All 13 extra-rights functions have a fixed `search_path` and cannot be called while logged out. 93 of 93 rule tests pass. |
+| 11 | Database access rules (RLS) | ✅ | RLS is on for all 9 tables. Logged-out visitors have no table access. Residents see only their own rows; guards cannot change anything; only admins write amenities, equipment, blocked dates, payments, ledger. All 13 extra-rights functions have a fixed `search_path` and cannot be called while logged out. 116 of 116 rule tests pass. |
 | 12 | Recheck prices on the server | ✅ | The database computes the fee and deposit on every booking, overwrites any fee sent by the browser (test F05), and refuses fee or time edits afterwards. |
 
 ## Not in the checklist, but found
@@ -36,6 +36,13 @@ checking machine. For the live database, run `supabase/tests/security_check.sql`
 - **Known trade-off:** the login form asks the database which email belongs to a username, before anyone is signed in. So anyone who knows a username can learn the email behind it. Usernames are not shown to other residents, and people who gave no email have only a placeholder. If this matters, tell residents not to use a private email, or switch to username-only accounts.
 - Reserved names (`admin`, `guard`, `staff`, `support`, `root`, `reserba`, `hoa`) cannot be chosen at sign-up, so nobody can pose as the HOA. Only an administrator can change a username.
 - Password reset by email works only for people who gave a real email. The others ask an administrator.
+
+## Lock, password reset, and guard duty (Dec 2)
+
+- Lock and password reset are administrator-only database functions. They are refused for administrators and for your own account, end the person's sessions, and are written to the audit log. A locked flag cannot be changed by a plain update from anyone.
+- The reset function writes the password hash into Supabase's own `auth.users` table, in the same bcrypt form Supabase uses. It runs inside the database with the function owner's rights, so keep administrator accounts few and trusted.
+- A locked person's already-issued access token can still work for up to an hour in direct API calls (row-level security still limits it to their own rows). The app signs them out at once.
+- The on-duty guard's name and start time are visible to every signed-in person. Nothing else about the guard is shared.
 
 ## Related checks
 

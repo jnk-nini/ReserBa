@@ -49,6 +49,7 @@ async function Frame({ children }: { children: React.ReactNode }) {
   return (
     <AppShell
       fullName={user.full_name}
+      avatarColor={user.avatar_color}
       roleName={roleNames[user.role]}
       items={menus[user.role]}
       logOut={logOut}

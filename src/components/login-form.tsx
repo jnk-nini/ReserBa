@@ -49,7 +49,9 @@ export default function LoginForm() {
     const { error: failure } = await supabase.auth.signInWithPassword({ email, password });
     if (failure) {
       setSending(false);
-      if (failure.message.toLowerCase().includes("not confirmed")) {
+      if (failure.message.toLowerCase().includes("banned")) {
+        setError("This account is locked. Please ask the HOA administrator.");
+      } else if (failure.message.toLowerCase().includes("not confirmed")) {
         setError("Please open the confirmation link we sent to your email first.");
       } else if (failure.status === 429) {
         setError("Too many attempts. Please wait a few minutes and try again.");

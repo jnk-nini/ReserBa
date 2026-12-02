@@ -57,3 +57,37 @@ export async function changeRole(_state: FormState, formData: FormData): Promise
   revalidatePath("/admin/residents");
   return { ok: "Role changed." };
 }
+
+// Set a temporary password for a resident or guard who cannot log in. The
+// database refuses it for administrators and for the administrator's own
+// account, ends the person's open sessions, and writes the audit log. Tell the
+// person the password yourself; they can change it on the Settings page.
+export async function resetPassword(_state: FormState, formData: FormData): Promise<FormState> {
+  await requireRole("admin");
+  const userId = String(formData.get("user_id"));
+  const password = String(formData.get("password") ?? "");
+  if (password.length < 8) {
+    return { error: "The password needs at least 8 characters." };
+  }
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("admin_reset_password", { p_user_id: userId, p_password: password });
+  if (error) {
+    return { error: friendlyError(error) };
+  }
+  return { ok: "Password changed. Tell the person the new password; they can change it on the Settings page." };
+}
+
+// Lock an account so the person cannot log in, or unlock it. A locked person
+// is signed out at once.
+export async function setLocked(_state: FormState, formData: FormData): Promise<FormState> {
+  await requireRole("admin");
+  const userId = String(formData.get("user_id"));
+  const locked = formData.get("locked") === "true";
+  const supabase = await getServerSupabase();
+  const { error } = await supabase.rpc("admin_set_locked", { p_user_id: userId, p_locked: locked });
+  if (error) {
+    return { error: friendlyError(error) };
+  }
+  revalidatePath("/admin/residents");
+  return { ok: locked ? "Locked. The person is signed out." : "Unlocked. The person can log in again." };
+}

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import EmptyState from "@/components/empty-state";
 import Icon from "@/components/icon";
+import OnDuty, { type OnDutyRow } from "@/components/on-duty";
 import PageHeader from "@/components/page-header";
 import { requireRole } from "@/lib/auth";
 import { getServerSupabase } from "@/lib/supabase-server";
-import { addDays, formatDate, formatTime, manilaToIso, todayInManila } from "@/lib/time";
+import { addDays, formatDate, formatDateTime, formatTime, manilaToIso, todayInManila } from "@/lib/time";
 
 export const metadata: Metadata = {
   title: "Dashboard | ReserBa",
@@ -30,7 +31,7 @@ export default async function AdminDashboardPage() {
   const dayStart = manilaToIso(today, "00:00");
   const dayEnd = manilaToIso(addDays(today, 1), "00:00");
 
-  const [requests, residents, payments, todayResult] = await Promise.all([
+  const [requests, residents, payments, todayResult, dutyResult, shiftsResult] = await Promise.all([
     supabase.from("reservations").select("reservation_id", { count: "exact", head: true }).eq("status", "pending"),
     supabase
       .from("users")
@@ -47,7 +48,20 @@ export default async function AdminDashboardPage() {
       .lt("start_at", dayEnd)
       .gt("end_at", dayStart)
       .order("start_at"),
+    supabase.from("guard_on_duty").select("full_name, avatar_color, checked_in_at").order("checked_in_at"),
+    supabase
+      .from("guard_duty")
+      .select("duty_id, checked_in_at, checked_out_at, users(full_name)")
+      .order("checked_in_at", { ascending: false })
+      .limit(6),
   ]);
+  const onDuty = (dutyResult.data ?? []) as OnDutyRow[];
+  const shifts = (shiftsResult.data ?? []) as unknown as Array<{
+    duty_id: number;
+    checked_in_at: string;
+    checked_out_at: string | null;
+    users: { full_name: string } | null;
+  }>;
   const todayRows = (todayResult.data ?? []) as unknown as TodayRow[];
 
   const waiting = [
@@ -99,6 +113,26 @@ export default async function AdminDashboardPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section aria-labelledby="duty-title" className="mt-8">
+        <h2 id="duty-title" className="eyebrow mb-3">
+          Guard on duty
+        </h2>
+        <OnDuty rows={onDuty} />
+        {shifts.length > 0 && (
+          <details className="mt-3 text-[0.9375rem]">
+            <summary className="cursor-pointer font-semibold">Recent shifts</summary>
+            <ul className="mt-2 flex flex-col gap-1 text-ink-soft">
+              {shifts.map((shift) => (
+                <li key={shift.duty_id} className="number">
+                  {shift.users?.full_name ?? "A guard"}: in {formatDateTime(shift.checked_in_at)},{" "}
+                  {shift.checked_out_at ? `out ${formatDateTime(shift.checked_out_at)}` : "still on duty"}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       <section aria-labelledby="today-title" className="mt-8">

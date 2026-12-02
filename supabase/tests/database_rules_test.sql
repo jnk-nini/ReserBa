@@ -621,6 +621,91 @@ begin
 end;
 $$;
 
+------------------------------------------------------------------------
+-- Password reset and lock by an administrator (A01 to A07, L01 to L06)
+-- and guard duty (G01 to G08)
+------------------------------------------------------------------------
+do $$
+declare
+  i record;
+  v_text text;
+  v_count bigint;
+  v_bool boolean;
+  v_until timestamptz;
+begin
+  select * into i from ids;
+  -- A second administrator, to be the target in A05 and L05.
+  insert into auth.users (id, email, raw_user_meta_data) values
+    ('00000000-0000-4000-a000-000000000020', 'second.admin@reserba.test', '{"full_name": "Second Admin", "consent": "true"}');
+  update public.users set role = 'admin' where user_id = '00000000-0000-4000-a000-000000000020';
+  update auth.users set encrypted_password = 'old' where id = i.guard;
+  insert into auth.sessions (user_id) values (i.guard), (i.guard);
+
+  perform pg_temp.record('A01', 'Administrator resets a guard''s password', 'accepted',
+    pg_temp.attempt(i.admin, format('select public.admin_reset_password(%L, ''temp-pass-123'')', i.guard), true));
+  select (extensions.crypt('temp-pass-123', encrypted_password) = encrypted_password)::text into v_text from auth.users where id = i.guard;
+  perform pg_temp.record('A02', 'The new password is stored hashed and checks out', 'true', v_text);
+  select count(*) into v_count from auth.sessions where user_id = i.guard;
+  perform pg_temp.record('A03', 'The reset ends the person''s open sessions', '0', v_count::text);
+  perform pg_temp.record('A04', 'A resident cannot reset a password', 'rejected: Only an administrator',
+    pg_temp.attempt(i.ana, format('select public.admin_reset_password(%L, ''temp-pass-123'')', i.ben)));
+  perform pg_temp.record('A05', 'Resetting another administrator''s password is refused', 'rejected: An administrator',
+    pg_temp.attempt(i.admin, 'select public.admin_reset_password(''00000000-0000-4000-a000-000000000020'', ''temp-pass-123'')'));
+  perform pg_temp.record('A05b', 'Resetting your own password here is refused', 'rejected: Change your own password',
+    pg_temp.attempt(i.admin, format('select public.admin_reset_password(%L, ''temp-pass-123'')', i.admin)));
+  perform pg_temp.record('A06', 'A password shorter than 8 characters is refused', 'rejected: The password needs',
+    pg_temp.attempt(i.admin, format('select public.admin_reset_password(%L, ''short'')', i.ben)));
+  select count(*) into v_count from public.audit_logs where action = 'reset_password' and record_id = i.guard::text and user_id = i.admin;
+  perform pg_temp.record('A07', 'The reset is in the audit log', '1', v_count::text);
+
+  perform pg_temp.record('L01', 'Administrator locks a resident', 'accepted',
+    pg_temp.attempt(i.admin, format('select public.admin_set_locked(%L, true)', i.ben), true));
+  select is_locked into v_bool from public.users where user_id = i.ben;
+  select banned_until into v_until from auth.users where id = i.ben;
+  perform pg_temp.record('L02', 'The account is marked locked and the login is banned', 'true',
+    (v_bool and v_until > now() + interval '50 years')::text);
+  perform pg_temp.record('L03', 'A resident cannot unlock themselves', 'rejected: An account is locked or unlocked',
+    pg_temp.attempt(i.ben, format('update public.users set is_locked = false where user_id = %L', i.ben)));
+  perform pg_temp.record('L04', 'An administrator cannot change the flag directly either', 'rejected: An account is locked or unlocked',
+    pg_temp.attempt(i.admin, format('update public.users set is_locked = true where user_id = %L', i.ana)));
+  perform pg_temp.record('L05', 'Another administrator cannot be locked', 'rejected: An administrator account',
+    pg_temp.attempt(i.admin, 'select public.admin_set_locked(''00000000-0000-4000-a000-000000000020'', true)'));
+  perform pg_temp.record('L05b', 'You cannot lock yourself', 'rejected: You cannot lock your own account',
+    pg_temp.attempt(i.admin, format('select public.admin_set_locked(%L, true)', i.admin)));
+  perform pg_temp.attempt(i.admin, format('select public.admin_set_locked(%L, false)', i.ben), true);
+  select (not is_locked)::text into v_text from public.users where user_id = i.ben;
+  select (banned_until is null)::text into v_bool from auth.users where id = i.ben;
+  perform pg_temp.record('L06', 'Unlocking clears the flag and the ban', 'true,true', v_text || ',' || v_bool::text);
+
+  -- Guard duty
+  perform pg_temp.record('G01', 'A guard checks in', 'accepted',
+    pg_temp.attempt(i.guard, 'select public.guard_check_in()', true));
+  perform pg_temp.attempt(i.guard, 'select public.guard_check_in()', true);
+  select count(*) into v_count from public.guard_duty where user_id = i.guard and checked_out_at is null;
+  perform pg_temp.record('G02', 'Checking in twice keeps one open shift', '1', v_count::text);
+  perform set_config('request.jwt.claim.sub', i.ben::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', i.ben)::text, true);
+  set local role authenticated;
+  select full_name into v_text from public.guard_on_duty;
+  reset role;
+  perform pg_temp.record('G03', 'A resident sees who is on duty', 'Test Guard', coalesce(v_text, 'nobody'));
+  perform pg_temp.record('G04', 'A resident cannot check in', 'rejected: Only a guard',
+    pg_temp.attempt(i.ben, 'select public.guard_check_in()'));
+  perform pg_temp.record('G05', 'A resident cannot write the duty table directly', 'rejected',
+    pg_temp.attempt(i.ben, format('insert into public.guard_duty (user_id) values (%L)', i.ben)));
+  perform pg_temp.record('G06', 'A guard checks out', 'accepted',
+    pg_temp.attempt(i.guard, 'select public.guard_check_out()', true));
+  select count(*) into v_count from public.guard_on_duty;
+  perform pg_temp.record('G07', 'Nobody is on duty after checking out', '0', v_count::text);
+  -- A shift left open for 20 hours does not count as on duty, and a new check-in closes it.
+  insert into public.guard_duty (user_id, checked_in_at) values (i.guard, now() - interval '20 hours');
+  select count(*) into v_count from public.guard_on_duty;
+  perform pg_temp.attempt(i.guard, 'select public.guard_check_in()', true);
+  select count(*) into v_text from public.guard_duty where user_id = i.guard and checked_out_at is null;
+  perform pg_temp.record('G08', 'An old open shift is not on duty; a new check-in closes it', '0,1', v_count::text || ',' || v_text);
+end;
+$$;
+
 select test_id, scenario, expected, actual, case when pass then 'PASS' else 'FAIL' end as result
 from test_results
 order by

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import ActionForm from "@/components/action-form";
 import EmptyState from "@/components/empty-state";
 import Icon from "@/components/icon";
 import PageHeader from "@/components/page-header";
 import { requireRole } from "@/lib/auth";
 import { getServerSupabase } from "@/lib/supabase-server";
+import { checkIn, checkOut } from "./actions";
 import { formatDate, formatTime } from "@/lib/time";
 
 export const metadata: Metadata = {
@@ -25,25 +27,57 @@ type Found = TodayRow & { status: string; is_today: boolean };
 // at arm's length at a gate, often in sunlight, so the answer to a check is one
 // big, plain verdict: green to admit, red to refuse, amber for "not today".
 export default async function GuardPage({ searchParams }: PageProps<"/guard">) {
-  await requireRole("guard", "admin");
+  const user = await requireRole("guard", "admin");
   const params = await searchParams;
   const typed = typeof params.ref === "string" ? params.ref.trim().toUpperCase() : "";
   // People often type only the digits, so "13" is read as RB-0013.
   const reference = /^\d+$/.test(typed) ? `RB-${typed.padStart(4, "0")}` : typed;
 
   const supabase = await getServerSupabase();
-  const [todayResult, foundResult] = await Promise.all([
+  const [todayResult, foundResult, shiftResult] = await Promise.all([
     supabase.from("guard_today").select("*").order("start_at"),
     reference
       ? supabase.rpc("guard_find_reservation", { p_reference_no: reference })
       : Promise.resolve({ data: null }),
+    // This guard's open shift, if any (a shift open for over 16 hours does not count).
+    supabase
+      .from("guard_duty")
+      .select("checked_in_at")
+      .eq("user_id", user.user_id)
+      .is("checked_out_at", null)
+      .gt("checked_in_at", new Date(new Date().getTime() - 16 * 3600_000).toISOString())
+      .maybeSingle(),
   ]);
+  const shift = shiftResult.data as { checked_in_at: string } | null;
   const today = (todayResult.data ?? []) as TodayRow[];
   const found = ((foundResult.data ?? []) as Found[])[0];
 
   return (
     <>
       <PageHeader title="Today at the gate" description={formatDate(new Date())} />
+
+      {user.role === "guard" && (
+        <section className="panel mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="eyebrow mb-1">Your shift</h2>
+            <p className="text-base font-semibold">
+              {shift ? `On duty since ${formatTime(shift.checked_in_at)}` : "You are off duty"}
+            </p>
+            <p className="text-[0.9375rem] text-ink-soft">
+              {shift
+                ? "Residents and the administrator can see that you are at the gate."
+                : "Check in when you start at the gate, so residents know who is on duty."}
+            </p>
+          </div>
+          <ActionForm
+            action={shift ? checkOut : checkIn}
+            submitLabel={shift ? "Check out" : "Check in"}
+            pendingLabel="Saving..."
+            buttonClass={shift ? "btn btn-quiet" : "btn btn-primary"}
+            className="flex flex-col gap-2"
+          />
+        </section>
+      )}
 
       <section className="panel mb-8">
         <h2 className="eyebrow mb-3">Check a reference number</h2>

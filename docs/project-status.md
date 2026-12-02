@@ -47,7 +47,7 @@ Every click felt slow because the pages ran in Vercel's default region (United S
 
 ## How it was checked (Nov 15)
 
-- `supabase/tests/database_rules_test.sql`: 93 checks pass (the 30 conflict cases, fee checks, role access checks, down payment, hold expiry, and username checks).
+- `supabase/tests/database_rules_test.sql`: 116 checks pass (the 30 conflict cases, fee checks, role access checks, down payment, hold expiry, username, password reset, account lock, and guard duty checks).
 - `supabase/tests/simultaneous_test.sh`: T23 and T30 pass with two real connections.
 - Full flow in a browser against the Supabase project: sign in as each role, upload proof of residency, verify a resident, book with equipment, see the conflict message, upload proof of payment, record it, approve, open the slip, block a date, encode a walk-in, add an expense, export both reports to PDF and Excel, read the audit log, check a reference number as guard.
 - `npm run lint` and `npm run build` finish without errors.
@@ -55,6 +55,13 @@ Every click felt slow because the pages ran in Vercel's default region (United S
 ## Sample data in the Supabase project
 
 Three amenities (Clubhouse, Basketball Court, Swimming Pool), three equipment items, and five demo accounts (`demo.admin`, `demo.guard`, `demo.ana`, `demo.ben`, `demo.carla`, all `@reserba.test`). Jenny has the password. A few sample reservations, payments, and one expense exist from the checks above. Remove or replace them before the survey (T43, T51).
+
+## Accounts, duty, and settings (Dec 2, migration 17)
+
+- **Administrator tools (People screen):** reset the password of a resident or guard (a temporary password you tell them; it ends their sessions) and lock or unlock an account (blocks login in Supabase Auth and signs them out). Both are refused for administrators, including yourself, and both are in the audit log. An administrator's password is reset in the Supabase dashboard.
+- **Guard duty:** a guard checks in and out on the Guard screen. The administrator dashboard and the resident home screen show who is on duty and since when. A shift left open for 16 hours stops counting.
+- **Settings page** (was Account): profile, avatar colour, and change password for every role. Residents also see their residency status.
+- **Limits:** a locked person's open access token can work for up to an hour in direct calls to the API (the app itself signs them out at once). Only guards check in; administrators do not.
 
 ## Known gaps and decisions still open
 

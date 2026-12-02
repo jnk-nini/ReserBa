@@ -18,7 +18,7 @@ export const getCurrentUser = cache(async (): Promise<UserRow | null> => {
   const { data } = await supabase
     .from("users")
     .select(
-      "user_id, full_name, email, username, contact_no, address, role, resident_type, residency_status, proof_of_residency_url, residency_note, created_at",
+      "user_id, full_name, email, username, is_locked, avatar_color, contact_no, address, role, resident_type, residency_status, proof_of_residency_url, residency_note, created_at",
     )
     .eq("user_id", userId)
     .maybeSingle();
@@ -30,6 +30,10 @@ export async function requireUser() {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/login");
+  }
+  // A locked account is signed out by /locked (a page cannot clear cookies).
+  if (user.is_locked) {
+    redirect("/locked");
   }
   return user;
 }

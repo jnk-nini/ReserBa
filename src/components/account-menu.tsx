@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { avatarStyle } from "@/lib/avatar";
 import Icon from "./icon";
 
 // The round button with the person's initials in the top bar of a phone. A tap
@@ -11,11 +12,13 @@ import Icon from "./icon";
 
 export default function AccountMenu({
   fullName,
+  avatarColor,
   roleName,
   initials,
   logOut,
 }: {
   fullName: string;
+  avatarColor?: string | null;
   roleName: string;
   initials: string;
   logOut: () => Promise<void>;
@@ -35,6 +38,7 @@ export default function AccountMenu({
         aria-haspopup="dialog"
         aria-label={`Account menu for ${fullName}`}
         onClick={() => sheet.current?.showModal()}
+        style={avatarStyle(avatarColor)}
         className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-brand text-[0.8125rem] font-semibold text-on-brand transition-transform duration-150 active:scale-95"
       >
         {initials}
@@ -54,6 +58,7 @@ export default function AccountMenu({
           <div className="flex items-center gap-3 px-2 pb-4">
             <span
               aria-hidden="true"
+              style={avatarStyle(avatarColor)}
               className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-semibold text-on-brand"
             >
               {initials}
@@ -66,7 +71,7 @@ export default function AccountMenu({
           <div className="border-t border-line pt-2">
             <Link href="/account" className="sheet-row">
               <Icon name="user" />
-              Account details
+              Settings
               <Icon name="chevron-right" className="ml-auto size-4 text-ink-soft/60" />
             </Link>
             <form action={logOut}>

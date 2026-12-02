@@ -3,6 +3,7 @@ import AccountMenu from "./account-menu";
 import Icon from "./icon";
 import Logo from "./logo";
 import MobileTabs from "./mobile-tabs";
+import { avatarStyle } from "@/lib/avatar";
 import { SideLinks, type NavItem } from "./nav-links";
 
 // What every signed-in screen sits in. On a computer: a side bar with the
@@ -12,6 +13,7 @@ import { SideLinks, type NavItem } from "./nav-links";
 
 type Props = {
   fullName: string;
+  avatarColor?: string | null;
   roleName: string;
   items: NavItem[];
   logOut: () => Promise<void>;
@@ -28,18 +30,28 @@ function initials(name: string) {
 }
 
 // A person's initials in a circle, for lists of people.
-export function Avatar({ name, className = "size-9" }: { name: string; className?: string }) {
+export function Avatar({
+  name,
+  color,
+  className = "size-9",
+}: {
+  name: string;
+  color?: string | null;
+  className?: string;
+}) {
+  const style = avatarStyle(color);
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-full bg-brand-tint text-[0.8125rem] font-semibold text-brand ${className}`}
+      style={style}
+      className={`flex shrink-0 items-center justify-center rounded-full text-[0.8125rem] font-semibold ${style ? "" : "bg-brand-tint text-brand"} ${className}`}
     >
       {initials(name)}
     </span>
   );
 }
 
-export default function AppShell({ fullName, roleName, items, logOut, children }: Props) {
+export default function AppShell({ fullName, avatarColor, roleName, items, logOut, children }: Props) {
   const letters = initials(fullName);
 
   return (
@@ -56,7 +68,13 @@ export default function AppShell({ fullName, roleName, items, logOut, children }
         <Link href="/home" className="rounded-lg" aria-label="ReserBa, home">
           <Logo />
         </Link>
-        <AccountMenu fullName={fullName} roleName={roleName} initials={letters} logOut={logOut} />
+        <AccountMenu
+          fullName={fullName}
+          avatarColor={avatarColor}
+          roleName={roleName}
+          initials={letters}
+          logOut={logOut}
+        />
       </header>
 
       {/* The side bar of a computer. */}
@@ -78,6 +96,7 @@ export default function AppShell({ fullName, roleName, items, logOut, children }
           >
             <span
               aria-hidden="true"
+              style={avatarStyle(avatarColor)}
               className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-[0.8125rem] font-semibold text-on-brand"
             >
               {letters}

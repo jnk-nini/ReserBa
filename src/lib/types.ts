@@ -10,6 +10,8 @@ export type UserRow = {
   full_name: string;
   email: string;
   username: string | null;
+  is_locked: boolean;
+  avatar_color: string | null;
   contact_no: string | null;
   address: string | null;
   role: Role;
