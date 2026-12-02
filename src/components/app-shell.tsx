@@ -119,6 +119,7 @@ export default function AppShell({ fullName, avatarColor, roleName, items, logOu
           </Link>
           <ThemeToggle
             labeled
+            iconClass="size-[1.125rem]"
             className="flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] font-medium text-ink-soft transition-colors duration-150 hover:bg-ground hover:text-ink"
           />
           <form action={logOut}>
