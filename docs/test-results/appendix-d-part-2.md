@@ -1,7 +1,7 @@
 # Appendix D results, part 2 (T16 to T30) — task T45
 
 Run on: Nov 19, 2026
-Run by: Ezekiel (with Claude Code)
+Run by: Ezekiel
 Reviewer: Carl
 
 ## How the cases were run

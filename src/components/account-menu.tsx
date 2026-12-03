@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { avatarStyle } from "@/lib/avatar";
 import Icon from "./icon";
+import Sheet from "./sheet";
 import ThemeToggle from "./theme-toggle";
 
 // The round button with the person's initials in the top bar of a phone. A tap
@@ -24,36 +25,27 @@ export default function AccountMenu({
   initials: string;
   logOut: () => Promise<void>;
 }) {
-  const sheet = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
-
-  // Moving to another page closes the sheet.
-  useEffect(() => {
-    sheet.current?.close();
-  }, [pathname]);
+  // The sheet is open for the page it was opened on, so moving to another page closes it.
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const close = () => setOpenPath(null);
 
   return (
     <>
       <button
         type="button"
         aria-haspopup="dialog"
+        aria-expanded={open}
         aria-label={`Account menu for ${fullName}`}
-        onClick={() => sheet.current?.showModal()}
+        onClick={() => setOpenPath(pathname)}
         style={avatarStyle(avatarColor)}
         className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-brand text-[0.8125rem] font-semibold text-on-brand transition-transform duration-150 active:scale-95"
       >
         {initials}
       </button>
 
-      <dialog
-        ref={sheet}
-        aria-label="Account menu"
-        onClick={(event) => {
-          // A tap on the dark area around the sheet closes it.
-          if (event.target === sheet.current) sheet.current?.close();
-        }}
-        className="sheet no-print"
-      >
+      <Sheet open={open} onClose={close} label="Account menu">
         <div className="pb-safe px-4 pt-3 pb-4">
           <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-strong" aria-hidden="true" />
           <div className="flex items-center gap-3 px-2 pb-4">
@@ -84,7 +76,7 @@ export default function AccountMenu({
             </form>
           </div>
         </div>
-      </dialog>
+      </Sheet>
     </>
   );
 }

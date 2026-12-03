@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Icon from "./icon";
+import Sheet from "./sheet";
 import { TabLink, useCurrent, type NavItem } from "./nav-links";
 
 // The bottom bar of a phone. The links marked `tab` sit in the bar; when there
@@ -13,17 +14,14 @@ import { TabLink, useCurrent, type NavItem } from "./nav-links";
 export default function MobileTabs({ items }: { items: NavItem[] }) {
   const current = useCurrent(items);
   const pathname = usePathname();
-  const sheet = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  // The sheet is open for the page it was opened on, so moving to another page closes it.
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
+  const close = () => setOpenPath(null);
 
   const tabs = items.filter((item) => item.tab);
   const more = items.filter((item) => !item.tab);
   const moreActive = more.some((item) => item.href === current?.href);
-
-  // A tap on a link in the sheet moves to another page: close the sheet.
-  useEffect(() => {
-    sheet.current?.close();
-  }, [pathname]);
 
   return (
     <>
@@ -40,7 +38,7 @@ export default function MobileTabs({ items }: { items: NavItem[] }) {
               type="button"
               aria-haspopup="dialog"
               aria-expanded={open}
-              onClick={() => sheet.current?.showModal()}
+              onClick={() => setOpenPath(pathname)}
               className={`relative flex min-h-14 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-[0.6875rem] transition-colors duration-150 active:scale-95 ${
                 moreActive
                   ? "font-semibold text-brand before:absolute before:top-0 before:h-0.5 before:w-8 before:rounded-b-full before:bg-brand"
@@ -54,17 +52,7 @@ export default function MobileTabs({ items }: { items: NavItem[] }) {
         </div>
       </nav>
 
-      <dialog
-        ref={sheet}
-        aria-label="More screens"
-        onClose={() => setOpen(false)}
-        onToggle={(event) => setOpen((event.currentTarget as HTMLDialogElement).open)}
-        onClick={(event) => {
-          // A tap on the dark area around the sheet closes it.
-          if (event.target === sheet.current) sheet.current?.close();
-        }}
-        className="sheet no-print"
-      >
+      <Sheet open={open} onClose={close} label="More screens">
         <div className="pb-safe px-4 pt-3 pb-4">
           <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line-strong" aria-hidden="true" />
           <div className="mb-1 flex items-center justify-between pl-2">
@@ -72,7 +60,7 @@ export default function MobileTabs({ items }: { items: NavItem[] }) {
             <button
               type="button"
               aria-label="Close the menu"
-              onClick={() => sheet.current?.close()}
+              onClick={close}
               className="flex size-10 cursor-pointer items-center justify-center rounded-full text-ink-soft hover:bg-ground"
             >
               <Icon name="close" />
@@ -94,7 +82,7 @@ export default function MobileTabs({ items }: { items: NavItem[] }) {
             ))}
           </ul>
         </div>
-      </dialog>
+      </Sheet>
     </>
   );
 }
