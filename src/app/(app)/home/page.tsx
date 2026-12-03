@@ -195,7 +195,7 @@ export default async function HomePage() {
           )}
           <Link
             href="/calendar"
-            className="mt-3 flex items-center gap-2 px-1 text-sm font-medium text-ink-soft transition-colors duration-150 hover:text-ink"
+            className="mt-3 flex min-h-11 items-center gap-2 px-1 text-sm font-medium text-ink-soft transition-colors duration-150 hover:text-ink"
           >
             <Icon name="calendar" className="size-4" />
             See the free hours on the calendar

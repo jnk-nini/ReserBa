@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ActionForm from "@/components/action-form";
 import EmptyState from "@/components/empty-state";
+import CloseButton from "@/components/close-button";
 import PageHeader from "@/components/page-header";
-import { requireUser } from "@/lib/auth";
+import { homePathFor, requireUser } from "@/lib/auth";
 import { getServerSupabase } from "@/lib/supabase-server";
 import { formatDateTime } from "@/lib/time";
 import { markAllRead } from "./actions";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 // An administrator is told about new requests; a resident, about approvals.
 export default async function NotificationsPage() {
-  await requireUser();
+  const user = await requireUser();
   const supabase = await getServerSupabase();
   const { data } = await supabase
     .from("notifications")
@@ -25,7 +26,9 @@ export default async function NotificationsPage() {
 
   return (
     <>
-      <PageHeader title="Notifications" description="The latest 50." />
+      <PageHeader title="Notifications" description="The latest 50.">
+        <CloseButton fallback={homePathFor(user.role)} />
+      </PageHeader>
       {rows.length === 0 ? (
         <EmptyState icon="bell" title="Nothing yet">
           New requests (for administrators) and approvals (for residents) show up here.

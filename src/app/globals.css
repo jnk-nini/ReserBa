@@ -75,6 +75,7 @@
   --animate-ripple: ripple 0.55s ease-out forwards;
   --animate-fade-up: fade-up 0.9s var(--ease-settle) both;
   --animate-fade-in: fade-in 0.4s ease-out both;
+  --animate-sheet-in: rise 0.28s var(--ease-settle) both;
   /* A notification pop-up: in 250 ms, out 200 ms (20% quicker than in). */
   --animate-toast-in: toast-in 0.25s var(--ease-settle) both;
   --animate-toast-out: toast-out 0.2s ease-in both;
@@ -415,16 +416,8 @@
     @apply flex items-center gap-4 px-4 py-4 transition-colors duration-150 hover:bg-ground/70 active:bg-ground sm:px-5;
   }
 
-  /* A sheet that rises from the bottom of a phone screen (the "More" menu,
-     the account menu). It is a <dialog>, so the page behind cannot be used
-     until it is closed, and the Escape key closes it. */
-  .sheet {
-    @apply m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-y-auto rounded-t-3xl bg-surface p-0 text-ink shadow-high;
-  }
-  .sheet[open] {
-    animation: rise 0.28s var(--ease-settle) both;
-  }
-  .sheet::backdrop,
+  /* The rows inside a sheet that rises from the bottom of a phone screen (the
+     "More" menu, the account menu). The sheet itself is components/sheet.tsx. */
   .confirm::backdrop {
     background: rgb(23 32 28 / 0.45);
   }

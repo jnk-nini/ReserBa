@@ -171,7 +171,10 @@ const paths = {
 
 export type IconName = keyof typeof paths;
 
-export default function Icon({ name, className = "size-5" }: { name: IconName; className?: string }) {
+export default function Icon({ name, className = "" }: { name: IconName; className?: string }) {
+  // A className that sets no size (size-, w-, h-) still gets the default one;
+  // without it the drawing stretches to fill its parent.
+  const sized = /(^|\s)(size|w|h)-/.test(className);
   return (
     <svg
       viewBox="0 0 24 24"
@@ -180,7 +183,7 @@ export default function Icon({ name, className = "size-5" }: { name: IconName; c
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={`shrink-0 ${className}`}
+      className={`shrink-0 ${sized ? "" : "size-5"} ${className}`}
       aria-hidden="true"
     >
       {paths[name]}
